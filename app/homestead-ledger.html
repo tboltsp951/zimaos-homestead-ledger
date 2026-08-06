@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Homestead Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#E7EAE0;
+  --paper-2:#DDE1D5;
+  --card:#F5F7F0;
+  --card-2:#EFF1E8;
+  --ink:#1E3328;
+  --ink-soft:#516257;
+  --ink-faint:#7E8B7E;
+  --rule:#C6CDB9;
+  --rule-soft:#D7DCCC;
+  --barn:#9C3326;
+  --barn-deep:#7C281D;
+  --ochre:#B07D17;
+  --ochre-soft:#F0E2BE;
+  --teal:#356C6B;
+  --teal-soft:#D6E3E0;
+  --good:#3F6B43;
+  --good-soft:#DBE7D6;
+  --font-display:'Zilla Slab',Georgia,'Times New Roman',serif;
+  --font-ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;
+  --shadow:0 1px 0 rgba(30,51,40,.04), 0 6px 18px -12px rgba(30,51,40,.35);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-ui);
+  color:var(--ink);
+  background:var(--paper);
+  background-image:linear-gradient(var(--rule-soft) 1px,transparent 1px);
+  background-size:100% 30px;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;font-size:14px;}
+a{color:var(--teal);}
+.mono{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+
+/* ---------- App shell ---------- */
+.app{display:flex;min-height:100vh;}
+.sidebar{
+  width:236px;flex:none;background:var(--paper-2);
+  border-right:1px solid var(--rule);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+}
+.brand{padding:22px 22px 18px;border-bottom:1px solid var(--rule);}
+.brand-mark{
+  font-family:var(--font-display);font-weight:700;font-size:21px;line-height:1.05;
+  letter-spacing:.01em;color:var(--ink);
+}
+.brand-mark .amp{color:var(--barn);}
+.brand-sub{
+  font-family:var(--font-mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--ink-faint);margin-top:6px;
+}
+.nav{padding:12px 12px;display:flex;flex-direction:column;gap:2px;flex:1;overflow-y:auto;}
+.nav-btn{
+  display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+  background:transparent;border:none;border-radius:7px;padding:9px 12px;
+  color:var(--ink-soft);font-size:14.5px;font-weight:500;
+}
+.nav-btn:hover{background:#0000000a;color:var(--ink);}
+.nav-btn.active{background:var(--ink);color:var(--card);}
+.nav-btn.active .nav-glyph{color:var(--ochre);}
+.nav-glyph{width:18px;text-align:center;font-family:var(--font-mono);font-size:15px;color:var(--ink-faint);}
+.nav-btn.active .nav-glyph{color:var(--ochre);}
+.nav-count{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);}
+.nav-btn.active .nav-count{color:var(--card-2);}
+.nav-badge{margin-left:auto;font-family:var(--font-mono);font-size:11px;font-weight:600;
+  background:var(--barn);color:#fff;border-radius:20px;padding:1px 7px;}
+.sidebar-foot{padding:12px;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:6px;}
+.foot-btn{
+  display:flex;align-items:center;gap:9px;background:transparent;border:1px solid transparent;
+  border-radius:6px;padding:7px 10px;color:var(--ink-soft);font-size:13px;font-weight:500;text-align:left;width:100%;
+}
+.foot-btn:hover{border-color:var(--rule);background:var(--card);color:var(--ink);}
+.foot-btn .nav-glyph{font-size:13px;}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;}
+.topbar{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:26px 34px 18px;border-bottom:1px solid var(--rule);
+}
+.page-title{font-family:var(--font-display);font-weight:600;font-size:27px;color:var(--ink);line-height:1.1;}
+.page-sub{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.04em;color:var(--ink-soft);margin-top:5px;}
+.topbar-actions{display:flex;align-items:center;gap:10px;}
+.content{padding:24px 34px 60px;max-width:1180px;}
+
+/* mobile menu */
+.menu-toggle{display:none;}
+.mobile-head{display:none;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;border-radius:7px;border:1px solid var(--rule);
+  background:var(--card);color:var(--ink);font-weight:600;font-size:13.5px;padding:8px 14px;
+}
+.btn:hover{border-color:var(--ink-faint);}
+.btn-primary{background:var(--barn);border-color:var(--barn-deep);color:#fff;}
+.btn-primary:hover{background:var(--barn-deep);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--ink-soft);padding:7px 9px;}
+.btn-ghost:hover{background:#0000000a;color:var(--ink);}
+.btn-sm{font-size:12.5px;padding:5px 9px;}
+.btn .g{font-family:var(--font-mono);font-size:15px;line-height:1;}
+
+/* ---------- Dashboard tallies ---------- */
+.tally-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px;}
+.tally{
+  background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 16px 14px;
+  position:relative;overflow:hidden;box-shadow:var(--shadow);
+}
+.tally::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;
+  background-image:linear-gradient(var(--rule-soft) 1px,transparent 1px);background-size:100% 11px;opacity:.5;}
+.tally-label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);}
+.tally-num{font-family:var(--font-mono);font-weight:600;font-size:38px;line-height:1.05;margin-top:8px;color:var(--ink);letter-spacing:-.02em;}
+.tally-num.alert{color:var(--barn);}
+.tally-num.good{color:var(--good);}
+.tally-foot{font-size:12px;color:var(--ink-soft);margin-top:4px;position:relative;z-index:1;}
+.tally-accent{position:absolute;top:0;left:0;width:4px;height:100%;background:var(--ochre);}
+.tally.t-eggs .tally-accent{background:var(--ochre);}
+.tally.t-animals .tally-accent{background:var(--teal);}
+.tally.t-tasks .tally-accent{background:var(--barn);}
+.tally.t-money .tally-accent{background:var(--good);}
+
+/* ---------- Panels ---------- */
+.panel-row{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--rule);}
+.panel-title{font-family:var(--font-display);font-weight:600;font-size:15.5px;color:var(--ink);}
+.panel-title .g{color:var(--ochre);margin-right:7px;font-family:var(--font-mono);}
+.panel-body{padding:6px 0;}
+.panel-empty{padding:26px 18px;text-align:center;color:var(--ink-faint);font-size:13.5px;}
+
+/* ledger rows */
+.lrow{display:flex;align-items:center;gap:12px;padding:9px 16px;border-bottom:1px solid var(--rule-soft);}
+.lrow:last-child{border-bottom:none;}
+.lrow:hover{background:var(--card-2);}
+.lrow .chk{width:17px;height:17px;flex:none;border:1.5px solid var(--ink-faint);border-radius:4px;background:var(--card);
+  display:inline-flex;align-items:center;justify-content:center;color:transparent;font-size:12px;line-height:1;}
+.lrow .chk:hover{border-color:var(--barn);}
+.lrow.done .chk{background:var(--good);border-color:var(--good);color:#fff;}
+.lrow.done .lrow-main{text-decoration:line-through;color:var(--ink-faint);}
+.lrow-main{flex:1;min-width:0;font-size:14px;}
+.lrow-main .sub{font-size:11.5px;color:var(--ink-faint);margin-top:1px;}
+.lrow-tag{font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);}
+.lrow-amt{font-family:var(--font-mono);font-weight:600;font-size:13.5px;}
+.lrow-amt.in{color:var(--good);}
+.lrow-amt.out{color:var(--barn);}
+.due-pill{font-family:var(--font-mono);font-size:10.5px;padding:2px 7px;border-radius:20px;font-weight:500;}
+.due-pill.over{background:var(--barn);color:#fff;}
+.due-pill.today{background:var(--ochre-soft);color:var(--barn-deep);}
+.due-pill.soon{background:var(--card-2);color:var(--ink-soft);border:1px solid var(--rule);}
+
+/* ---------- Tables ---------- */
+.toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.search{flex:1;min-width:180px;max-width:320px;position:relative;}
+.search input{width:100%;padding:8px 12px 8px 32px;border:1px solid var(--rule);border-radius:7px;background:var(--card);color:var(--ink);}
+.search input:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);}
+.search .mag{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-faint);font-size:13px;font-family:var(--font-mono);}
+.filter-sel{padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--card);color:var(--ink);}
+.count-note{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);margin-left:auto;}
+
+.table-wrap{background:var(--card);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;}
+table{width:100%;border-collapse:collapse;}
+thead th{
+  text-align:left;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;padding:11px 14px;border-bottom:1.5px solid var(--rule);background:var(--card-2);
+  white-space:nowrap;
+}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--rule-soft);font-size:13.5px;vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--card-2);}
+td.num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;}
+.cell-name{font-weight:600;color:var(--ink);}
+.cell-sub{font-size:11.5px;color:var(--ink-faint);font-weight:400;}
+.row-actions{display:flex;gap:4px;justify-content:flex-end;opacity:.35;transition:opacity .12s;}
+tr:hover .row-actions{opacity:1;}
+.row-actions.always{opacity:1;}
+.togarden{padding:4px 10px;font-size:12px;}
+.icon-btn{border:none;background:transparent;color:var(--ink-faint);border-radius:6px;padding:5px 7px;font-family:var(--font-mono);font-size:13px;}
+.icon-btn:hover{background:#0000000f;color:var(--ink);}
+.icon-btn.del:hover{background:var(--barn);color:#fff;}
+
+/* chips */
+.chip{display:inline-flex;align-items:center;font-family:var(--font-mono);font-size:11px;font-weight:500;
+  padding:2px 9px;border-radius:20px;border:1px solid var(--rule);background:var(--card-2);color:var(--ink-soft);white-space:nowrap;}
+.chip.active{background:var(--good-soft);color:var(--good);border-color:#bcd3b6;}
+.chip.warn{background:var(--ochre-soft);color:var(--barn-deep);border-color:#e2cf95;}
+.chip.muted{background:var(--card-2);color:var(--ink-faint);}
+.chip.teal{background:var(--teal-soft);color:var(--teal);border-color:#b9d2ce;}
+.chip.barn{background:#efd8d3;color:var(--barn-deep);border-color:#e0bdb5;}
+
+.low-flag{color:var(--barn);font-family:var(--font-mono);font-size:11px;font-weight:600;}
+
+/* empty state */
+.empty{
+  text-align:center;padding:64px 24px;background:var(--card);border:1px dashed var(--rule);border-radius:12px;
+}
+.empty-glyph{font-family:var(--font-mono);font-size:30px;color:var(--ochre);}
+.empty h3{font-family:var(--font-display);font-weight:600;font-size:19px;margin:14px 0 6px;color:var(--ink);}
+.empty p{color:var(--ink-soft);margin:0 auto 18px;max-width:380px;font-size:14px;}
+
+/* ---------- Modal ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(20,30,24,.46);backdrop-filter:blur(2px);
+  display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:60;overflow-y:auto;}
+.modal-back.open{display:flex;}
+.modal{background:var(--paper);border:1px solid var(--rule);border-radius:13px;width:100%;max-width:520px;
+  box-shadow:0 24px 60px -20px rgba(20,30,24,.5);overflow:hidden;animation:rise .16s ease;}
+@keyframes rise{from{transform:translateY(8px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--rule);background:var(--card);}
+.modal-head h2{font-family:var(--font-display);font-weight:600;font-size:18px;margin:0;}
+.modal-body{padding:18px 20px;max-height:62vh;overflow-y:auto;}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--rule);background:var(--card);}
+.field{margin-bottom:14px;}
+.field label{display:block;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ink-soft);margin-bottom:5px;font-weight:500;}
+.field .req{color:var(--barn);}
+.field input,.field select,.field textarea{
+  width:100%;padding:9px 11px;border:1px solid var(--rule);border-radius:7px;background:var(--card);color:var(--ink);
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);}
+.field textarea{min-height:64px;resize:vertical;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field-mono input{font-family:var(--font-mono);}
+.range-row{display:flex;align-items:center;gap:9px;}
+.range-row input{flex:1;min-width:0;padding:9px 11px;border:1px solid var(--rule);border-radius:7px;background:var(--card);color:var(--ink);}
+.range-row input:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);}
+.range-sep{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);flex:none;}
+.vp-intro{margin:0 0 16px;font-size:14px;color:var(--ink-soft);}
+.vp-preview{margin-top:16px;padding:11px 13px;border:1px dashed var(--rule);border-radius:8px;background:var(--card-2);font-size:13px;color:var(--ink-soft);}
+.pick-list{display:flex;flex-direction:column;gap:2px;margin:0 -6px;}
+.pick-row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 12px;border-radius:8px;}
+.pick-row:hover{background:var(--card-2);}
+.pick-row + .pick-row{border-top:1px solid var(--rule-soft);}
+.pick-info{min-width:0;}
+.pick-var{font-size:12.5px;color:var(--ink-faint);}
+.pick-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);margin-top:2px;}
+.pick-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);}
+.succ-badge{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;font-family:var(--font-mono);font-size:10px;letter-spacing:.03em;background:var(--ochre-soft,#efe2c4);color:var(--ochre,#B07D17);border:1px solid var(--rule-soft);vertical-align:middle;}
+.show-done{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-soft);cursor:pointer;white-space:nowrap;}
+.show-done input{accent-color:var(--barn);}
+.md-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.md-pair{display:inline-flex;gap:6px;}
+.md-sel{padding:9px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--card);color:var(--ink);font-size:13.5px;}
+.md-sel:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);}
+.md-day{width:66px;}
+.plantref{width:100%;padding:9px 11px;border:1px solid var(--rule);border-radius:7px;background:var(--card);color:var(--ink);}
+.plantref:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);}
+.fam-chip{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:middle;flex:none;}
+.by-list{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+.by-opt{display:flex;align-items:center;gap:4px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--rule);border-radius:9px;background:var(--card);color:var(--ink);font-size:14.5px;cursor:pointer;transition:background .12s,border-color .12s;}
+.by-opt:hover{background:var(--card-2);border-color:var(--ink-faint);}
+.by-role{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);}
+.by-skip{color:var(--ink-faint);font-size:13px;justify-content:center;}
+.done-day{margin-bottom:4px;}
+.done-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--rule-soft);}
+.done-row:last-child{border-bottom:none;}
+.done-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;}
+.done-title{font-size:14px;}
+.by-tag{font-size:11.5px;font-family:var(--font-mono);padding:2px 9px;border-radius:999px;color:#fff;background:var(--c,var(--ink-faint));white-space:nowrap;}
+.by-tag.none{background:transparent;color:var(--ink-faint);border:1px dashed var(--rule);}
+.done-foot{font-size:12px;color:var(--ink-faint);margin:12px 2px 0;}
+.computed-val{padding:10px 12px;border:1px dashed var(--rule);border-radius:7px;background:var(--card-2);
+  color:var(--ink);font-family:var(--font-mono);font-size:12.5px;line-height:1.4;}
+
+/* toast */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--card);font-size:13.5px;font-weight:500;padding:11px 18px;border-radius:9px;
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.22s;z-index:80;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast .g{color:var(--ochre);margin-right:8px;font-family:var(--font-mono);}
+
+/* storage warning banner */
+.warn-banner{display:none;background:var(--barn);color:#fff;padding:11px 20px;font-size:13.5px;text-align:center;}
+.warn-banner.show{display:block;}
+.warn-banner b{font-weight:600;}
+
+/* market price reference table */
+.mp-panel{margin-bottom:0;}
+.mp-wrap{overflow-x:auto;}
+.mp-table{width:100%;border-collapse:collapse;}
+.mp-table thead th{text-align:left;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ink-faint);font-weight:500;padding:9px 14px;border-bottom:1px solid var(--rule);background:var(--card-2);}
+.mp-table td{padding:6px 10px;border-bottom:1px solid var(--rule-soft);}
+.mp-table tr:last-child td{border-bottom:none;}
+.mp-in{width:100%;padding:7px 9px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--ink);}
+.mp-in:hover{border-color:var(--rule);background:var(--card-2);}
+.mp-in:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);background:var(--card);}
+.mp-foot{padding:11px 16px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-faint);}
+
+/* chores agenda */
+.agenda-day{display:flex;align-items:baseline;gap:10px;padding:11px 16px 3px;border-top:1px solid var(--rule-soft);}
+.agenda-day:first-child{border-top:none;}
+.agenda-label{font-family:var(--font-display);font-weight:600;font-size:14px;color:var(--ink);}
+.agenda-label.over{color:var(--barn);}
+.agenda-date{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);}
+.lrow.projected{opacity:.6;}
+.chk.ghost{border:none;background:transparent;color:var(--ink-faint);font-family:var(--font-mono);font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:default;box-shadow:none;}
+
+/* tag list filters within dashboard breakdown */
+.breakdown{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 14px;}
+.bd-item{display:flex;align-items:baseline;gap:6px;background:var(--card-2);border:1px solid var(--rule);
+  border-radius:7px;padding:6px 11px;}
+.bd-item .n{font-family:var(--font-mono);font-weight:600;font-size:15px;}
+.bd-item .l{font-size:12px;color:var(--ink-soft);}
+
+.section-gap{height:18px;}
+
+/* ---------- All-time balance bar ---------- */
+.balance-bar{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  background:var(--ink);color:var(--card);border-radius:11px;padding:17px 24px;margin-bottom:26px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.balance-bar::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ochre);}
+.bl-label{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#aab8a9;}
+.balance-net{font-family:var(--font-mono);font-weight:600;font-size:34px;line-height:1.05;margin-top:5px;letter-spacing:-.02em;color:var(--card);}
+.balance-net.up{color:#a4d79e;} .balance-net.down{color:#e8a89d;}
+.balance-right{display:flex;gap:30px;flex-wrap:wrap;}
+.bstat .v{font-family:var(--font-mono);font-weight:600;font-size:18px;color:var(--card);}
+.bstat .v.in{color:#a4d79e;} .bstat .v.out{color:#e8a89d;}
+.bstat .k{font-size:10.5px;color:#aab8a9;font-family:var(--font-mono);letter-spacing:.05em;text-transform:uppercase;margin-top:3px;}
+
+/* ---------- Planting calendar ---------- */
+.frost-edit{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;background:var(--card);border:1px solid var(--rule);
+  border-radius:10px;padding:14px 16px;margin-bottom:18px;box-shadow:var(--shadow);}
+.fe-field{display:flex;flex-direction:column;gap:5px;}
+.fe-field label{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);}
+.fe-field input{padding:8px 10px;border:1px solid var(--rule);border-radius:7px;background:var(--card-2);color:var(--ink);font-family:var(--font-mono);}
+.fe-hint{font-size:12px;color:var(--ink-faint);flex:1;min-width:160px;}
+.gm-line{display:flex;gap:14px;padding:7px 0;border-bottom:1px solid var(--rule-soft);align-items:baseline;}
+.gm-line:last-child{border-bottom:none;}
+.gm-key{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);white-space:nowrap;min-width:210px;}
+.gm-crops{font-size:13.5px;color:var(--ink);}
+.cal-legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 2px 14px;font-size:12.5px;color:var(--ink-soft);}
+.cal-legend .key{display:inline-flex;align-items:center;gap:8px;}
+.cal-swatch{width:22px;height:9px;border-radius:3px;display:inline-block;flex:none;}
+.sw-indoor{background:var(--ochre);} .sw-out{background:var(--teal);} .sw-harvest{background:var(--good);}
+.cal-wrap{background:var(--card);border:1px solid var(--rule);border-radius:11px;box-shadow:var(--shadow);overflow:hidden;}
+.cal-months{display:grid;grid-template-columns:152px 1fr;border-bottom:1.5px solid var(--rule);background:var(--card-2);}
+.cal-months .corner{padding:10px 14px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-faint);align-self:center;}
+.cal-ruler{display:grid;grid-template-columns:repeat(12,1fr);}
+.cal-ruler .m{padding:10px 0;text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);border-left:1px solid var(--rule-soft);}
+.cal-ruler .m.now{color:var(--barn);font-weight:600;background:#9c33260f;}
+.cal-row{display:grid;grid-template-columns:152px 1fr;border-bottom:1px solid var(--rule-soft);}
+.cal-row:last-child{border-bottom:none;}
+.cal-row:hover{background:var(--card-2);}
+.cal-label{padding:9px 14px;font-size:13.5px;font-weight:600;color:var(--ink);display:flex;flex-direction:column;justify-content:center;gap:2px;}
+.cal-label .h{font-size:10.5px;color:var(--ink-faint);font-weight:400;}
+.cal-track{position:relative;height:46px;border-left:1px solid var(--rule-soft);
+  background-image:repeating-linear-gradient(to right,transparent,transparent calc(100%/12 - 1px),var(--rule-soft) calc(100%/12 - 1px),var(--rule-soft) calc(100%/12));}
+.cal-bar{position:absolute;height:10px;border-radius:5px;opacity:.92;min-width:3px;}
+.cal-bar.indoor{background:var(--ochre);top:5px;}
+.cal-bar.out{background:var(--teal);top:18px;}
+.cal-bar.harvest{background:var(--good);top:31px;}
+.cal-today{position:absolute;top:0;bottom:0;width:2px;background:var(--barn);opacity:.45;z-index:2;}
+
+.cal-section{font-family:var(--font-display);font-weight:600;font-size:18px;color:var(--ink);margin:6px 2px 12px;}
+.cal-pbar{position:absolute;height:11px;border-radius:6px;top:18px;opacity:.95;min-width:4px;}
+.cal-dot{position:absolute;top:17px;width:13px;height:13px;border-radius:50%;transform:translateX(-50%);
+  border:2px solid var(--card);box-shadow:0 0 0 1px rgba(30,51,40,.18);z-index:3;}
+.cal-dot.harvest-dot{width:11px;height:11px;border-radius:2px;transform:translateX(-50%) rotate(45deg);
+  background:var(--barn);top:18px;border-color:var(--card);}
+.cal-tick{position:absolute;top:13px;width:3px;height:20px;background:var(--teal);transform:translateX(-50%);border-radius:2px;z-index:3;box-shadow:0 0 0 1.5px var(--card);}
+.cal-dot.succ-dot{width:8px;height:8px;top:19px;opacity:.55;background:var(--ochre);border-width:1px;box-shadow:none;z-index:2;}
+.cal-dot.succ-hdot{width:7px;height:7px;top:19px;border-radius:2px;transform:translateX(-50%) rotate(45deg);opacity:.45;background:var(--barn);border-width:1px;box-shadow:none;z-index:2;}
+.cal-personal-legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:0 2px 14px;font-size:12.5px;color:var(--ink-soft);}
+.cal-personal-legend .key{display:inline-flex;align-items:center;gap:8px;}
+.cal-personal-legend .pdot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid var(--card);box-shadow:0 0 0 1px rgba(30,51,40,.18);}
+.cal-personal-legend .pdiamond{width:10px;height:10px;background:var(--barn);display:inline-block;transform:rotate(45deg);}
+.cal-personal-legend .ptick{width:4px;height:14px;background:var(--teal);display:inline-block;border-radius:2px;}
+
+.section-gap-x{height:0;}
+
+/* ---------- Responsive ---------- */
+@media (max-width:860px){
+  .app{flex-direction:column;}
+  .sidebar{position:fixed;z-index:50;width:260px;height:100vh;left:0;top:0;transform:translateX(-100%);transition:transform .2s;box-shadow:0 0 40px rgba(0,0,0,.2);}
+  .sidebar.open{transform:translateX(0);}
+  .mobile-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;
+    background:var(--paper-2);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:30;}
+  .mobile-head .brand-mark{font-size:18px;}
+  .menu-toggle{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--rule);
+    border-radius:7px;padding:8px 12px;font-weight:600;font-size:13px;color:var(--ink);}
+  .scrim{display:none;position:fixed;inset:0;background:rgba(20,30,24,.4);z-index:45;}
+  .scrim.show{display:block;}
+  .topbar{padding:18px 18px 14px;}
+  .content{padding:18px 18px 50px;}
+  .tally-grid{grid-template-columns:1fr 1fr;}
+  .panel-row{grid-template-columns:1fr;}
+  .field-row{grid-template-columns:1fr;}
+  table{font-size:13px;}
+  .balance-bar{flex-direction:column;align-items:flex-start;gap:12px;}
+  .balance-right{gap:20px;}
+  .cal-months,.cal-row{grid-template-columns:104px 1fr;}
+  .cal-ruler .m{font-size:9.5px;}
+  .cal-label{font-size:12px;padding:9px 10px;}
+  .cal-label .h{display:none;}
+  .gm-key{min-width:0;}
+  .gm-line{flex-direction:column;gap:3px;}
+}
+@media (max-width:480px){
+  .tally-grid{grid-template-columns:1fr 1fr;gap:10px;}
+  .tally-num{font-size:32px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+</style>
+</head>
+<body>
+<div class="warn-banner" id="warnBanner">
+  <b>Heads up:</b> this page can't save data here. Download the file and open it from your own computer (double-click it) so your homestead records stick around.
+</div>
+
+<div class="mobile-head">
+  <div class="brand-mark" id="brandMarkMobile">Homestead <span class="amp">&amp;</span> Ledger</div>
+  <button class="menu-toggle" id="menuToggle">☰ Menu</button>
+</div>
+<div class="scrim" id="scrim"></div>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" id="brandMark">Homestead <span class="amp">&amp;</span> Ledger</div>
+      <div class="brand-sub" id="brandDate">— · — · —</div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-foot">
+      <button class="foot-btn" id="btnSample"><span class="nav-glyph">✿</span> Load example data</button>
+      <button class="foot-btn" id="btnBackup"><span class="nav-glyph">↓</span> Back up to file</button>
+      <button class="foot-btn" id="btnRestore"><span class="nav-glyph">↑</span> Restore from file</button>
+      <button class="foot-btn" id="btnClear"><span class="nav-glyph">⌫</span> Clear all data</button>
+      <input type="file" id="restoreInput" accept="application/json,.json" style="display:none" />
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="pageTitle">Today</div>
+        <div class="page-sub" id="pageSub"></div>
+      </div>
+      <div class="topbar-actions" id="topActions"></div>
+    </div>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+
+<div class="modal-back" id="modalBack">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-head">
+      <h2 id="modalTitle">Add</h2>
+      <button class="btn-ghost" id="modalClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="modalCancel">Cancel</button>
+      <button class="btn btn-primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="byBack">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:420px">
+    <div class="modal-head">
+      <h2 id="byTitle">Who did it?</h2>
+      <button class="btn-ghost" id="byClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="byBody"></div>
+  </div>
+</div>
+
+<div class="modal-back" id="pickerBack">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:520px">
+    <div class="modal-head">
+      <h2>Add to the garden</h2>
+      <button class="btn-ghost" id="pickerClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="pickerBody"></div>
+  </div>
+</div>
+
+<div class="modal-back" id="restockBack">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:440px">
+    <div class="modal-head">
+      <h2 id="restockTitle">Log a restock</h2>
+      <button class="btn-ghost" id="restockClose" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body" id="restockBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="restockCancel">Cancel</button>
+      <button class="btn btn-primary" id="restockSave">Log restock</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =================================================================
+   Homestead Ledger — single-file local homestead tracker
+   Data lives in your browser's local storage on this computer,
+   plus you can back up / restore a real .json file any time.
+================================================================= */
+
+const STORE_KEY = "homestead.ledger.v1";
+let storageOk = true;
+
+/* ---------- State ---------- */
+function defaultMarketPrices(){
+  return [
+    {item:"Eggs", price:"0.25", unit:"count"},
+    {item:"Goat milk", price:"3.00", unit:"qt"},
+    {item:"Milk", price:"4.00", unit:"gal"},
+    {item:"Green beans", price:"2.50", unit:"lb"},
+    {item:"Tomatoes", price:"2.49", unit:"lb"},
+    {item:"Lettuce", price:"2.50", unit:"lb"},
+    {item:"Potatoes", price:"1.00", unit:"lb"},
+    {item:"Squash", price:"1.50", unit:"lb"},
+    {item:"Honey", price:"9.00", unit:"lb"},
+    {item:"Beef", price:"6.75", unit:"lb"},
+    {item:"Chicken", price:"4.17", unit:"lb"},
+    {item:"Pork", price:"4.50", unit:"lb"},
+  ];
+}
+function emptyState(){
+  return {animals:[],crops:[],plants:[],inventory:[],tasks:[],harvest:[],finance:[],family:[],choreLog:[],
+          meta:{created:Date.now(), currency:"$", frostSpring:"05-15", frostFall:"10-05", marketPrices:defaultMarketPrices()}};
+}
+function load(){
+  // When served by the Homestead Ledger app, the host injects the latest NAS
+  // copy inline (window.__HOMESTEAD_SEED__). That wins, so multiple browsers
+  // on the network all see the same ledger. Otherwise fall back to this
+  // browser's own local storage (a downloaded copy of the file still works).
+  if (window.__HOMESTEAD_SEED__ && Object.keys(window.__HOMESTEAD_SEED__).length){
+    const seed = window.__HOMESTEAD_SEED__;
+    window.__HOMESTEAD_SEED__ = null;
+    return seed;
+  }
+  try{ const raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; }
+  catch(e){ return null; }
+}
+function save(){
+  const json = JSON.stringify(state);
+  try{ localStorage.setItem(STORE_KEY, json); storageOk = true; }
+  catch(e){ storageOk = false; document.getElementById("warnBanner").classList.add("show"); }
+  // Mirror to the NAS through the storage bridge (fire-and-forget). The bridge
+  // is injected by the host app; when it's missing (file:// copies) this is a
+  // harmless no-op and localStorage above is the source of truth.
+  if (window.storage && window.storage.set){
+    window.storage.set(STORE_KEY, json).catch(()=>{});
+  }
+}
+function probeStorage(){
+  if (window.storage && window.storage.set){ storageOk = true; return; }
+  try{ localStorage.setItem("__probe__","1"); localStorage.removeItem("__probe__"); }
+  catch(e){ storageOk = false; document.getElementById("warnBanner").classList.add("show"); }
+}
+let state = load() || emptyState();
+if(!state.meta) state.meta = {created:Date.now(), currency:"$"};
+if(!state.meta.currency) state.meta.currency = "$";
+if(!state.meta.frostSpring) state.meta.frostSpring = "05-15";
+if(!state.meta.frostFall) state.meta.frostFall = "10-05";
+if(!Array.isArray(state.meta.marketPrices)) state.meta.marketPrices = defaultMarketPrices();
+if(!Array.isArray(state.meta.animalTypes)) state.meta.animalTypes = [];
+if(!Array.isArray(state.plants)) state.plants = [];
+if(!Array.isArray(state.family)) state.family = [];
+if(!Array.isArray(state.choreLog)) state.choreLog = [];
+migrateCrops();
+migratePlants();
+(state.tasks||[]).forEach(t=>{ if(!Array.isArray(t.completions)) t.completions=[]; });
+try{ if(state.crops && state.crops.length) save(); }catch(e){}
+
+/* ---------- Helpers ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const uid = ()=> Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc = (s)=> String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cur = ()=> state.meta.currency || "$";
+
+function todayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function parseDate(s){ if(!s) return null; const d=new Date(s+"T00:00:00"); return isNaN(d)?null:d; }
+function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
+function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
+function fmtDate(s){
+  const d=parseDate(s); if(!d) return "—";
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+}
+function fmtDateShort(s){
+  const d=parseDate(s); if(!d) return "—";
+  return d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
+}
+function fmtMoney(n){
+  const v=Number(n)||0;
+  return cur()+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function ordinal(n){ const s=["th","st","nd","rd"],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function almanacDate(){
+  const d=new Date();
+  const wd=d.toLocaleDateString(undefined,{weekday:"long"});
+  const mo=d.toLocaleDateString(undefined,{month:"long"});
+  return wd+", the "+ordinal(d.getDate())+" of "+mo+" "+d.getFullYear();
+}
+function isoAddDays(s,n){ const d=parseDate(s); if(!d) return null; d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function fmtRange(a,b){
+  if(!a && !b) return "—";
+  if(!a) return fmtDate(b);
+  if(!b || b===a) return fmtDate(a);
+  return fmtDateShort(a)+" – "+fmtDate(b);
+}
+function fmtRangeShort(a,b){
+  if(!a && !b) return "—";
+  if(!a) return fmtDateShort(b);
+  if(!b || b===a) return fmtDateShort(a);
+  return fmtDateShort(a)+" – "+fmtDateShort(b);
+}
+// planting window
+function cropPlantRange(c){ return {from:c.plantedFrom||c.plantedTo||c.planted||null, to:c.plantedTo||c.plantedFrom||c.planted||null}; }
+function cropTransplantRange(c){ return {from:c.transplantFrom||c.transplantTo||c.transplant||null, to:c.transplantTo||c.transplantFrom||c.transplant||null}; }
+// the date(s) maturity counts from: transplant for indoor-started crops, else planting
+function cropMaturityAnchor(c){
+  const t=cropTransplantRange(c);
+  if(c.start==="Start indoors" && (t.from||t.to)) return t;
+  return cropPlantRange(c);
+}
+// estimated harvest window from days-to-maturity, with fallback to stored/migrated harvest
+function cropHarvest(c){
+  const dtm=Number(c.dtm);
+  if(dtm>0){
+    const a=cropMaturityAnchor(c);
+    if(a.from||a.to){
+      return {from: a.from?isoAddDays(a.from,dtm):null, to: a.to?isoAddDays(a.to,dtm):null};
+    }
+  }
+  const f=c.harvestFrom||c.harvest||null;
+  return {from:f, to:c.harvestTo||c.harvestFrom||c.harvest||f};
+}
+// auto-derive a crop's status from its planting window and estimated harvest
+function cropStatus(c){
+  if(c.status==="Failed") return "Failed";
+  const today=startOfDay(new Date());
+  const p=cropPlantRange(c), h=cropHarvest(c);
+  const ps=p.from?startOfDay(parseDate(p.from)):null;
+  const hs=h.from?startOfDay(parseDate(h.from)):null;
+  const he=h.to?startOfDay(parseDate(h.to)):null;
+  if(!ps && !hs) return c.status||"Planned";
+  if(ps && ps>today && (!hs || hs>today)) return "Planned";
+  if(hs && today>=hs && (!he || today<=he)) return "Harvesting";
+  if(he && today>he) return "Done";
+  if(hs && !he && today>hs) return "Done";
+  return "Growing";
+}
+function harvestPreviewText(c){
+  const dtm=Number(c.dtm);
+  const h=cropHarvest(c);
+  if(h.from||h.to){
+    if(dtm>0){
+      const useT=c.start==="Start indoors" && (c.transplantFrom||c.transplantTo);
+      return "≈ "+fmtRange(h.from,h.to)+"   ·   "+dtm+" days from "+(useT?"transplant":"sowing");
+    }
+    return fmtRange(h.from,h.to);
+  }
+  return "Add planting dates and days to maturity to estimate the harvest.";
+}
+function migrateCrops(){
+  (state.crops||[]).forEach(c=>{
+    if(c.planted && !c.plantedFrom){ c.plantedFrom=c.planted; c.plantedTo=c.planted; }
+    if(c.transplant && !c.transplantFrom){ c.transplantFrom=c.transplant; c.transplantTo=c.transplant; }
+    if(c.harvest && !c.harvestFrom){ c.harvestFrom=c.harvest; c.harvestTo=c.harvest; }
+    if(!c.dtm && c.harvestFrom){
+      const anc = (c.start==="Start indoors" && c.transplantFrom)? c.transplantFrom : c.plantedFrom;
+      if(anc){ const days=daysBetween(parseDate(anc),parseDate(c.harvestFrom)); if(days>0) c.dtm=String(days); }
+    }
+  });
+}
+
+/* ---------- Plant library: month/day dates + harvest-from-start ---------- */
+const MONTHS_ABBR=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function isMD(md){ return /^\d{2}-\d{2}$/.test(String(md||"")); }
+function fmtMD(md){
+  if(!isMD(md)) return "";
+  const [mm,dd]=md.split("-").map(Number);
+  if(mm<1||mm>12) return "";
+  return MONTHS_ABBR[mm-1]+" "+dd;
+}
+function fmtMDRange(from,to){
+  const a=fmtMD(from), b=fmtMD(to);
+  if(!a) return "—";
+  return (!b||a===b) ? a : a+" – "+b;
+}
+function mdAddDays(md, days){
+  if(!isMD(md)) return "";
+  const [mm,dd]=md.split("-").map(Number);
+  const ref=new Date(2001, mm-1, dd); // 2001 is a non-leap reference year
+  if(isNaN(ref.getTime())) return "";
+  ref.setDate(ref.getDate()+(Number(days)||0));
+  return String(ref.getMonth()+1).padStart(2,"0")+"-"+String(ref.getDate()).padStart(2,"0");
+}
+// harvest window = start dates + days-to-maturity (counted from when seeds were started)
+function plantHarvestMD(p){
+  const d=Number(p.dtm)||0;
+  return { from: mdAddDays(p.startDatesFrom, d), to: mdAddDays(p.startDatesTo||p.startDatesFrom, d) };
+}
+function harvestMDText(p){
+  const d=Number(p.dtm)||0;
+  if(!isMD(p.startDatesFrom) || !d) return "Set start dates and days till maturity to estimate harvest.";
+  const h=plantHarvestMD(p);
+  if(!h.from) return "Set start dates and days till maturity to estimate harvest.";
+  return "≈ "+fmtMDRange(h.from,h.to)+"   ·   "+d+" days from start";
+}
+function mdToThisYear(md){ return isMD(md) ? (new Date().getFullYear()+"-"+md) : ""; }
+function libStartToCropStart(s){
+  return s==="Start inside" ? "Start indoors"
+       : s==="Direct sow"   ? "Direct sow outdoors"
+       : s==="Purchase"     ? "Transplant outdoors" : "—";
+}
+function migratePlants(){
+  (state.plants||[]).forEach(p=>{
+    if(p.start==="Start indoors") p.start="Start inside";
+    else if(p.start==="Direct sow outdoors") p.start="Direct sow";
+    else if(p.start==="Transplant outdoors") p.start="Purchase";
+    else if(!["Start inside","Direct sow","Purchase"].includes(p.start)) p.start="Start inside";
+  });
+}
+
+/* ---------- Market value / savings ---------- */
+// unit -> {dimension, factor in that dimension's base unit}
+const UNIT_TABLE = {
+  // count (base: each)
+  "":{d:"count",f:1},"each":{d:"count",f:1},"ea":{d:"count",f:1},"count":{d:"count",f:1},"ct":{d:"count",f:1},
+  "head":{d:"count",f:1},"bunch":{d:"count",f:1},"piece":{d:"count",f:1},"dozen":{d:"count",f:12},"doz":{d:"count",f:12},
+  // weight (base: lb)
+  "lb":{d:"wt",f:1},"lbs":{d:"wt",f:1},"pound":{d:"wt",f:1},"pounds":{d:"wt",f:1},
+  "oz":{d:"wt",f:1/16},"ounce":{d:"wt",f:1/16},"kg":{d:"wt",f:2.20462},"g":{d:"wt",f:0.00220462},"gram":{d:"wt",f:0.00220462},
+  // volume (base: gallon)
+  "gal":{d:"vol",f:1},"gallon":{d:"vol",f:1},"qt":{d:"vol",f:0.25},"quart":{d:"vol",f:0.25},
+  "pt":{d:"vol",f:0.125},"pint":{d:"vol",f:0.125},"cup":{d:"vol",f:0.0625},"cups":{d:"vol",f:0.0625},
+  "fl_oz":{d:"vol",f:1/128},"floz":{d:"vol",f:1/128},"l":{d:"vol",f:0.264172},"liter":{d:"vol",f:0.264172},"ml":{d:"vol",f:0.000264172},
+};
+function convertUnits(qty, fromU, toU){
+  const f=UNIT_TABLE[String(fromU||"").toLowerCase().trim()];
+  const t=UNIT_TABLE[String(toU||"").toLowerCase().trim()];
+  if(!f || !t || f.d!==t.d) return null; // unknown or incompatible dimensions
+  return qty * f.f / t.f; // qty(from) -> base -> to
+}
+function findMarketPrice(item){
+  const key=String(item||"").toLowerCase().trim(); if(!key) return null;
+  return (state.meta.marketPrices||[]).find(p=>p.item && p.item.toLowerCase().trim()===key) || null;
+}
+function harvestValue(h){
+  const mp=findMarketPrice(h.item);
+  if(!mp || !(Number(mp.price)>0)) return 0;
+  const qty=Number(h.qty)||0; if(qty<=0) return 0;
+  const conv=convertUnits(qty, h.unit, mp.unit);
+  if(conv==null) return 0;
+  return conv*Number(mp.price);
+}
+function savingsPreviewText(h){
+  const v=harvestValue(h);
+  if(v>0) return "≈ "+fmtMoney(v)+"   ·   logged to the ledger as Savings income";
+  if(h.item && findMarketPrice(h.item)) return "Units don't match the price for \""+esc(h.item)+"\" — check the unit.";
+  if(h.item) return "No market price set for \""+esc(h.item)+"\". Add one in the price table to value it.";
+  return "Set a market price for this item to value it as savings.";
+}
+// keep a harvest entry's imputed savings in sync with the ledger (idempotent)
+function syncHarvestLedger(h){
+  const value=harvestValue(h);
+  const want=value>0;
+  const date=h.date||todayStr();
+  const desc="Home-grown: "+[h.qty,h.unit,h.item].filter(Boolean).join(" ");
+  const entry={type:"Income",category:"Savings",date,amount:value.toFixed(2),description:desc};
+  if(h.savingsLedgerId){
+    const idx=state.finance.findIndex(f=>f.id===h.savingsLedgerId);
+    if(want){
+      if(idx>=0) Object.assign(state.finance[idx], entry);
+      else { const fid=uid(); state.finance.push(Object.assign({id:fid}, entry)); h.savingsLedgerId=fid; }
+    } else {
+      if(idx>=0) state.finance.splice(idx,1);
+      h.savingsLedgerId="";
+    }
+  } else if(want){
+    const fid=uid(); state.finance.push(Object.assign({id:fid}, entry)); h.savingsLedgerId=fid;
+  }
+}
+// keep a purchased plant's expense in sync with the ledger (idempotent)
+function syncPlantLedger(p){
+  const want = p.start==="Purchase" && Number(p.price)>0;
+  const amount = Number(p.price)||0;
+  const desc = "Bought "+(p.name||"plant")+(p.variety?" ("+p.variety+")":"")+" — plant";
+  if(p.plantLedgerId){
+    const idx=state.finance.findIndex(f=>f.id===p.plantLedgerId);
+    if(want){
+      if(idx>=0){ const e=state.finance[idx]; e.type="Expense"; e.category="Plants"; e.amount=String(amount); e.description=desc; } // keep its date
+      else { const fid=uid(); state.finance.push({id:fid,type:"Expense",category:"Plants",date:todayStr(),amount:String(amount),description:desc}); p.plantLedgerId=fid; }
+    } else {
+      if(idx>=0) state.finance.splice(idx,1);
+      p.plantLedgerId="";
+    }
+  } else if(want){
+    const fid=uid(); state.finance.push({id:fid,type:"Expense",category:"Plants",date:todayStr(),amount:String(amount),description:desc}); p.plantLedgerId=fid;
+  }
+}
+function recomputeHarvestSavings(){ (state.harvest||[]).forEach(syncHarvestLedger); }
+function addPlantToGarden(plantId){
+  const p=state.plants.find(x=>x.id===plantId); if(!p) return;
+  const crop={ id:uid(), name:p.name||"", variety:p.variety||"", bed:"",
+    start:libStartToCropStart(p.start), dtm:p.dtm||"", notes:"",
+    succession:"No", successionDays:"",
+    plantedFrom:mdToThisYear(p.startDatesFrom), plantedTo:mdToThisYear(p.startDatesTo||p.startDatesFrom),
+    transplantFrom:mdToThisYear(p.transplantDatesFrom), transplantTo:mdToThisYear(p.transplantDatesTo||p.transplantDatesFrom) };
+  state.crops.push(crop); save();
+  go("crops");
+  openForm("crops", crop);
+  toast("Added “"+(p.name||"plant")+"” — dates pre-filled from your library");
+}
+function openPlantPicker(){
+  const plants=state.plants||[];
+  const rows = plants.map(p=>`
+    <div class="pick-row">
+      <div class="pick-info"><span class="cell-name">${esc(p.name)}</span>${p.variety?` <span class="pick-var">${esc(p.variety)}</span>`:""}
+        <div class="pick-sub">${[p.start&&p.start!=="—"?esc(p.start):"", p.dtm?esc(p.dtm)+"d to maturity":"", p.bed?esc(p.bed):""].filter(Boolean).join(" · ")||"—"}</div></div>
+      <button class="btn btn-sm" data-pick="${p.id}">Add to Garden</button>
+    </div>`).join("");
+  $("#pickerBody").innerHTML = `
+    ${plants.length ? `<p class="vp-intro">Pick a plant from your library to plant this season — its details come pre-filled.</p><div class="pick-list">${rows}</div>`
+      : `<p class="vp-intro">Your plant library is empty. Build it once and you can plant from it each season — or add a one-off crop below.</p>`}
+    <div class="pick-foot">
+      <button class="btn btn-sm" data-pick="__newlib__"><span class="g">+</span> New plant in library</button>
+      <button class="btn btn-sm" data-pick="__blank__"><span class="g">+</span> One-off crop</button>
+    </div>`;
+  $("#pickerBack").classList.add("open");
+}
+function closePicker(){ $("#pickerBack").classList.remove("open"); }
+function handlePick(val){
+  closePicker();
+  if(val==="__blank__") openForm("crops");
+  else if(val==="__newlib__") openForm("plants");
+  else addPlantToGarden(val);
+}
+function applyBrand(){
+  const custom=(state.meta.title||"").trim();
+  const html = custom ? esc(custom) : 'Homestead <span class="amp">&amp;</span> Ledger';
+  const a=$("#brandMark"), b=$("#brandMarkMobile");
+  if(a) a.innerHTML=html; if(b) b.innerHTML=html;
+  document.title = custom || "Homestead Ledger";
+}
+function setBrandTitle(v){
+  state.meta.title=(v||"").trim();
+  save(); applyBrand();
+  toast(state.meta.title?"Name updated ✓":"Name reset to default");
+}
+function homesteadNamePanel(){
+  const v=(state.meta.title||"");
+  return `<div class="panel"><div class="panel-head"><div class="panel-title"><span class="g">✎</span>Homestead name</div></div>
+    <div class="panel-body" style="padding:14px 16px">
+      <div class="range-row"><input id="brandInput" data-brandinput type="text" value="${esc(v)}" placeholder="Homestead & Ledger" maxlength="42" style="flex:1">
+        <button class="btn btn-sm" data-brandsave>Save</button></div>
+      <div class="mp-foot" style="border:none;padding:9px 0 0">Shows at the top of the sidebar. Leave blank to use the default “Homestead &amp; Ledger”.</div>
+    </div></div><div class="section-gap"></div>`;
+}
+function marketPricePanel(){
+  const prices=state.meta.marketPrices||[];
+  const rows = prices.map((p,i)=>`
+    <tr>
+      <td><input class="mp-in" data-mp="${i}:item" value="${esc(p.item||"")}" placeholder="Eggs, Tomatoes…"></td>
+      <td class="num"><input class="mp-in mono" data-mp="${i}:price" type="number" step="any" value="${esc(p.price!=null?p.price:"")}" placeholder="0.00"></td>
+      <td><input class="mp-in" data-mp="${i}:unit" value="${esc(p.unit||"")}" placeholder="lb, dozen, count, gal…"></td>
+      <td style="width:34px"><button class="icon-btn del" data-mpdel="${i}" aria-label="Remove">✕</button></td>
+    </tr>`).join("");
+  return `<div class="panel mp-panel">
+    <div class="panel-head"><div class="panel-title"><span class="g">$</span>Market price reference</div>
+      <button class="btn btn-sm" data-mpadd="1"><span class="g">+</span> Add item</button></div>
+    <div class="mp-wrap">
+      <table class="mp-table"><thead><tr><th>Item</th><th>Price (${esc(cur())})</th><th>Per unit</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="4" class="panel-empty" style="padding:18px">No prices yet — add one to value your harvest.</td></tr>`}</tbody></table>
+    </div>
+    <div class="mp-foot">Each harvest you log is valued at these prices and added to the ledger as <b>Savings</b> income. Units convert automatically (count/dozen, oz/lb/kg/g, fl&nbsp;oz/cup/pt/qt/gal/L/ml).</div>
+  </div><div class="section-gap"></div>`;
+}
+
+let toastTimer;
+function toast(msg){
+  const t=$("#toast"); t.innerHTML='<span class="g">✓</span>'+esc(msg);
+  t.classList.add("show"); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
+}
+
+/* ---------- Schemas (drive forms + tables) ---------- */
+const TYPES = ["Chicken","Duck","Goose","Turkey","Goat","Sheep","Cow","Pig","Rabbit","Horse","Deer","Bee hive","Other"];
+function animalTypeOptions(){
+  const custom=(state.meta.animalTypes||[]).filter(Boolean);
+  const base=TYPES.filter(t=>t!=="Other");
+  return [...base, ...custom.filter(c=>!base.includes(c)), "Other"];
+}
+const SCHEMAS = {
+  animals:{
+    nav:"Animals", glyph:"⬡", title:"Animal", singular:"animal",
+    fields:[
+      {k:"name",label:"Name / tag",type:"text",required:true},
+      {k:"type",label:"Type",type:"select",options:()=>animalTypeOptions(),addable:"animalTypes",required:true},
+      {k:"breed",label:"Breed",type:"text"},
+      {k:"sex",label:"Sex",type:"select",options:["—","Female","Male"]},
+      {k:"birthdate",label:"Born / acquired",type:"date"},
+      {k:"acquired",label:"How acquired",type:"select",options:["—","Purchased","Bred / born here","Hatched","Hunted","Gift","Trade","Other"],def:"—",rerenderOnChange:true},
+      {k:"price",label:"Purchase price",type:"number",ph:"e.g. 25.00",showIf:r=>r.acquired==="Purchased"},
+      {k:"status",label:"Status",type:"select",options:["Active","Sold","Butchered","Deceased","Gave away"],def:"Active"},
+      {k:"notes",label:"Notes",type:"textarea"},
+    ]
+  },
+  crops:{
+    nav:"Garden", glyph:"❀", title:"Crop", singular:"crop",
+    fields:[
+      {k:"name",label:"Crop",type:"text",required:true},
+      {k:"variety",label:"Variety",type:"text"},
+      {k:"bed",label:"Bed / location",type:"text"},
+      {k:"start",label:"Start method",type:"select",options:["—","Start indoors","Direct sow outdoors","Transplant outdoors"],def:"—",rerenderOnChange:true},
+      {k:"planted",label:"Planted (window)",type:"daterange"},
+      {k:"transplant",label:"Transplant outdoors (window)",type:"daterange",showIf:r=>r.start==="Start indoors"},
+      {k:"dtm",label:"Days to maturity",type:"number",ph:"e.g. 75"},
+      {k:"succession",label:"Succession planting?",type:"select",options:["No","Yes"],def:"No",rerenderOnChange:true},
+      {k:"successionDays",label:"Days between plantings",type:"number",ph:"e.g. 14",showIf:r=>r.succession==="Yes"},
+      {k:"harvest",label:"Estimated harvest",type:"computed",compute:c=>harvestPreviewText(c)},
+      {k:"notes",label:"Notes",type:"textarea"},
+    ]
+  },
+  plants:{
+    nav:"Plant library", glyph:"❉", title:"Plant", singular:"plant",
+    fields:[
+      {k:"name",label:"Plant name",type:"text",required:true},
+      {k:"variety",label:"Variety",type:"text"},
+      {k:"start",label:"Start method",type:"select",options:["Start inside","Direct sow","Purchase"],def:"Start inside",rerenderOnChange:true},
+      {k:"copyFrom",label:"Copy details from",type:"plantref",showIf:r=>r.start==="Purchase"},
+      {k:"startDates",label:"Start dates",type:"mdrange"},
+      {k:"transplantDates",label:"Transplant dates",type:"mdrange",showIf:r=>r.start!=="Direct sow"},
+      {k:"dtm",label:"Days till maturity",type:"number",ph:"e.g. 75"},
+      {k:"price",label:"Purchase price",type:"number",ph:"$ total — adds an expense to the ledger",showIf:r=>r.start==="Purchase"},
+      {k:"harvestDates",label:"Harvest dates (from start + days)",type:"computed",compute:r=>harvestMDText(r)},
+    ]
+  },
+  inventory:{
+    nav:"Supplies", glyph:"▦", title:"Supply", singular:"item",
+    fields:[
+      {k:"item",label:"Item",type:"text",required:true},
+      {k:"category",label:"Category",type:"select",options:["Feed","Seed","Tool","Preserved food","Fuel","Bedding","Medical / vet","Hardware","Other"],def:"Feed"},
+      {k:"qty",label:"Quantity",type:"number"},
+      {k:"unit",label:"Unit",type:"text",ph:"lb, bales, jars…"},
+      {k:"purchased",label:"Date bought",type:"date",def:"today"},
+      {k:"cost",label:"Purchase cost",type:"number",ph:"total $ (adds an expense to the ledger)"},
+      {k:"low",label:"Low-stock alert at",type:"number",ph:"optional"},
+      {k:"notes",label:"Notes",type:"textarea"},
+    ]
+  },
+  tasks:{
+    nav:"Chores", glyph:"✓", title:"Chore", singular:"chore",
+    fields:[
+      {k:"title",label:"Chore",type:"text",required:true},
+      {k:"category",label:"Area",type:"select",options:["—","Animals","Garden","Maintenance","Harvest","Kitchen","Errand","Other"],def:"—"},
+      {k:"due",label:"Due",type:"date"},
+      {k:"recurring",label:"Repeats",type:"select",options:["Never","Daily","Weekly","Monthly"],def:"Never"},
+      {k:"notes",label:"Notes",type:"textarea"},
+    ]
+  },
+  harvest:{
+    nav:"Harvest log", glyph:"❖", title:"Harvest entry", singular:"entry",
+    fields:[
+      {k:"date",label:"Date",type:"date",def:"today"},
+      {k:"item",label:"What",type:"text",required:true,ph:"Eggs, Tomatoes, Milk…"},
+      {k:"qty",label:"Amount",type:"number"},
+      {k:"unit",label:"Unit",type:"text",ph:"dozen, lb, gal…"},
+      {k:"savings",label:"Market value (savings)",type:"computed",compute:h=>savingsPreviewText(h)},
+      {k:"notes",label:"Notes",type:"textarea"},
+    ]
+  },
+  family:{
+    nav:"Family", glyph:"♥", title:"Family member", singular:"member",
+    fields:[
+      {k:"name",label:"Name",type:"text",required:true},
+      {k:"role",label:"Role",type:"select",options:["—","Adult","Teen","Child","Helper","Other"],def:"—"},
+      {k:"notes",label:"Notes",type:"textarea"},
+    ]
+  },
+  finance:{
+    nav:"Ledger", glyph:"$", title:"Ledger entry", singular:"entry",
+    fields:[
+      {k:"date",label:"Date",type:"date",def:"today"},
+      {k:"type",label:"Type",type:"select",options:["Expense","Income"],def:"Expense"},
+      {k:"category",label:"Category",type:"text",ph:"Feed, Eggs, Seeds, Sales…"},
+      {k:"amount",label:"Amount",type:"number"},
+      {k:"description",label:"Description",type:"text"},
+    ]
+  },
+};
+const ORDER = ["dashboard","animals","crops","plants","inventory","tasks","harvest","finance","family"];
+
+/* ---------- Routing ---------- */
+let view = "dashboard";
+let filters = {}; // per-collection search text & dropdown
+let suppressSearchFocus = false;
+
+/* ---------- Nav ---------- */
+function buildNav(){
+  const nav = $("#nav");
+  const items = [
+    {key:"dashboard",label:"Today",glyph:"☼"},
+    {key:"animals",label:SCHEMAS.animals.nav,glyph:SCHEMAS.animals.glyph},
+    {key:"crops",label:SCHEMAS.crops.nav,glyph:SCHEMAS.crops.glyph},
+    {key:"planting",label:"Planting calendar",glyph:"❁"},
+    {key:"plants",label:SCHEMAS.plants.nav,glyph:SCHEMAS.plants.glyph},
+    {key:"inventory",label:SCHEMAS.inventory.nav,glyph:SCHEMAS.inventory.glyph},
+    {key:"tasks",label:SCHEMAS.tasks.nav,glyph:SCHEMAS.tasks.glyph},
+    {key:"completed",label:"Completed",glyph:"❒"},
+    {key:"harvest",label:SCHEMAS.harvest.nav,glyph:SCHEMAS.harvest.glyph},
+    {key:"finance",label:SCHEMAS.finance.nav,glyph:SCHEMAS.finance.glyph},
+    {key:"family",label:SCHEMAS.family.nav,glyph:SCHEMAS.family.glyph},
+  ];
+  nav.innerHTML = items.map(it=>{
+    let right="";
+    if(it.key==="tasks"){
+      const due = tasksDue().length;
+      right = due ? `<span class="nav-badge mono">${due}</span>`
+                  : `<span class="nav-count mono">${state.tasks.length||""}</span>`;
+    } else if(it.key==="completed"){
+      const n = recentChoreLog().length;
+      right = n ? `<span class="nav-count mono">${n}</span>` : "";
+    } else if(it.key!=="dashboard" && it.key!=="planting"){
+      const n = (state[it.key]||[]).length;
+      right = n ? `<span class="nav-count mono">${n}</span>` : "";
+    }
+    return `<button class="nav-btn ${view===it.key?"active":""}" data-nav="${it.key}">
+      <span class="nav-glyph">${it.glyph}</span><span>${it.label}</span>${right}</button>`;
+  }).join("");
+}
+
+/* ---------- Dashboard computations ---------- */
+function isoLocal(date){
+  return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");
+}
+function isRecurring(t){ return t.recurring && t.recurring!=="Never"; }
+function isDoneOn(t, dateStr){
+  if(isRecurring(t)) return (t.completions||[]).includes(dateStr);
+  return !!t.done;
+}
+// does a chore occur on a given day?
+function occursOn(t, date){
+  if(!t.due) return false;
+  const start=startOfDay(parseDate(t.due)); if(!start) return false;
+  const d=startOfDay(date);
+  if(d<start) return false;
+  if(!isRecurring(t)) return d.getTime()===start.getTime();
+  if(t.recurring==="Daily") return true;
+  if(t.recurring==="Weekly") return daysBetween(start,d)%7===0;
+  if(t.recurring==="Monthly") return d.getDate()===start.getDate();
+  return false;
+}
+function tasksDue(){
+  const today=startOfDay(new Date()); const ts=isoLocal(new Date());
+  return state.tasks.filter(t=>{
+    if(isRecurring(t)) return occursOn(t,today) && !(t.completions||[]).includes(ts);
+    return !t.done && t.due && parseDate(t.due) && startOfDay(parseDate(t.due))<=today;
+  });
+}
+function eggsThisWeek(){
+  const now=new Date();
+  return state.harvest.filter(h=>/egg/i.test(h.item||"")).reduce((s,h)=>{
+    const d=parseDate(h.date); if(d && daysBetween(d,now)>=0 && daysBetween(d,now)<7) return s+(Number(h.qty)||0);
+    return s;
+  },0);
+}
+function activeAnimals(){ return state.animals.filter(a=>(a.status||"Active")==="Active"); }
+function animalBreakdown(){
+  const m={}; activeAnimals().forEach(a=>{ const t=a.type||"Other"; m[t]=(m[t]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function lowStock(){
+  return state.inventory.filter(i=>{
+    const low=Number(i.low); return low>0 && (Number(i.qty)||0)<=low;
+  });
+}
+function netThisMonth(){
+  const now=new Date(), y=now.getFullYear(), mo=now.getMonth();
+  let inc=0,exp=0;
+  state.finance.forEach(f=>{ const d=parseDate(f.date); if(d && d.getFullYear()===y && d.getMonth()===mo){
+    if(f.type==="Income") inc+=Number(f.amount)||0; else exp+=Number(f.amount)||0; }});
+  return {inc,exp,net:inc-exp};
+}
+function allTimePL(){
+  let inc=0,exp=0;
+  state.finance.forEach(f=>{ const a=Number(f.amount)||0;
+    if(f.type==="Income") inc+=a; else exp+=a; });
+  return {inc,exp,net:inc-exp};
+}
+function harvestReady(){
+  const now=new Date();
+  return state.crops.filter(c=>{
+    if(!["Growing","Harvesting","Planted"].includes(cropStatus(c))) return false;
+    const h=cropHarvest(c); const ds=h.from||h.to; if(!ds) return false;
+    return daysBetween(now,parseDate(ds))<=7;
+  }).sort((a,b)=>{
+    const da=parseDate(cropHarvest(a).from||cropHarvest(a).to), db=parseDate(cropHarvest(b).from||cropHarvest(b).to);
+    return (da||0)-(db||0);
+  });
+}
+
+/* ---------- Render: dashboard ---------- */
+// Multi-day chore agenda: any unfinished one-off chores (Overdue), then today + the
+// next 7 days. A daily chore appears on every day; each day is checked off on its own,
+// and a completed occurrence is crossed off only for that day.
+function choresAgenda(horizon){
+  horizon = horizon||8; // today + next 7 days
+  const today=startOfDay(new Date());
+  const groups=[];
+  // Overdue = unfinished one-off chores past due + missed recurring occurrences (last 14 days)
+  const overdueItems=[];
+  state.tasks.filter(t=>!isRecurring(t) && !t.done && t.due && startOfDay(parseDate(t.due))<today)
+    .forEach(t=>overdueItems.push({t, date:t.due}));
+  const LOOKBACK=14;
+  state.tasks.filter(isRecurring).forEach(t=>{
+    const missed=[];
+    for(let k=1;k<=LOOKBACK;k++){ const dd=addDays(today,-k); if(occursOn(t,dd) && !isDoneOn(t,isoLocal(dd))) missed.push(dd); }
+    if(missed.length) overdueItems.push({t, date:isoLocal(missed[0]), missedCount:missed.length});
+  });
+  overdueItems.sort((a,b)=>parseDate(a.date)-parseDate(b.date));
+  if(overdueItems.length) groups.push({key:"overdue",label:"Overdue",cls:"over",pill:true,
+    items:overdueItems.map(x=>({t:x.t,date:x.date,done:false,missedCount:x.missedCount}))});
+  for(let i=0;i<horizon;i++){
+    const date=addDays(today,i);
+    const dateStr=isoLocal(date);
+    let items=state.tasks.filter(t=>occursOn(t,date) && !isDoneOn(t,dateStr)).map(t=>({t,date:dateStr,done:false}));
+    if(!items.length) continue;
+    items.sort((a,b)=> String(a.t.title).localeCompare(String(b.t.title)));
+    const label = i===0?"Today" : i===1?"Tomorrow" : date.toLocaleDateString(undefined,{weekday:"long"});
+    groups.push({key:"d"+i,label,items,dateStr:date.toLocaleDateString(undefined,{month:"short",day:"numeric"})});
+  }
+  return groups;
+}
+function renderAgenda(groups){
+  if(!groups.length) return `<div class="panel-empty">${state.tasks.length?"Nothing left to do in the next week — you're all caught up. ✓":"No chores yet. Add one to get started."}</div>`;
+  return groups.map(g=>{
+    const head=`<div class="agenda-day"><span class="agenda-label ${g.cls||""}">${esc(g.label)}</span>${g.dateStr?`<span class="agenda-date">${esc(g.dateStr)}</span>`:""}</div>`;
+    const rows=g.items.map(it=>{
+      const t=it.t;
+      let pill="";
+      if(g.pill){
+        if(it.missedCount && it.missedCount>1) pill=`<span class="due-pill over">${it.missedCount} missed</span>`;
+        else if(it.date){ const diff=daysBetween(new Date(),parseDate(it.date)); if(diff<0) pill=`<span class="due-pill over">${Math.abs(diff)}d late</span>`; }
+      }
+      const sub=[ (t.category&&t.category!=="—")?esc(t.category):"", isRecurring(t)?esc(t.recurring.toLowerCase()):"" ].filter(Boolean).join(" · ");
+      return `<div class="lrow ${it.done?"done":""}">
+        <button class="chk" data-toggle="${t.id}" data-date="${it.date}" aria-label="Toggle done">${it.done?"✓":""}</button>
+        <div class="lrow-main">${esc(t.title)}${sub?`<div class="sub">${sub}</div>`:""}</div>${pill}</div>`;
+    }).join("");
+    return head+rows;
+  }).join("");
+}
+function renderDashboard(){
+  $("#pageTitle").textContent="Today";
+  $("#pageSub").textContent = almanacDate();
+  $("#topActions").innerHTML =
+    `<button class="btn" data-quick="harvest"><span class="g">+</span> Log harvest</button>
+     <button class="btn btn-primary" data-quick="tasks"><span class="g">+</span> New chore</button>`;
+
+  const totalRecords = ORDER.slice(1).reduce((s,k)=>s+state[k].length,0);
+  if(totalRecords===0){
+    $("#content").innerHTML = `
+      <div class="empty">
+        <div class="empty-glyph">☼</div>
+        <h3>Welcome to your homestead ledger</h3>
+        <p>Nothing logged yet. Start by adding an animal, a garden bed, or a chore — or load a little example data to see how it all fits together.</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+          <button class="btn btn-primary" data-sample="1"><span class="g">✿</span> Load example data</button>
+          <button class="btn" data-nav="animals">Add an animal</button>
+          <button class="btn" data-nav="tasks">Add a chore</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const eggs=eggsThisWeek();
+  const animals=activeAnimals().length;
+  const due=tasksDue().length;
+  const {net,inc,exp}=netThisMonth();
+  const low=lowStock();
+  const ready=harvestReady();
+  const bd=animalBreakdown();
+
+  const monthName=new Date().toLocaleDateString(undefined,{month:"long"});
+  const netClass = net>0?"good":(net<0?"alert":"");
+
+  let html = `<div class="tally-grid">
+    <div class="tally t-eggs"><span class="tally-accent"></span>
+      <div class="tally-label">Eggs · last 7 days</div>
+      <div class="tally-num">${eggs}</div>
+      <div class="tally-foot">collected this week</div></div>
+    <div class="tally t-animals"><span class="tally-accent"></span>
+      <div class="tally-label">Livestock</div>
+      <div class="tally-num">${animals}</div>
+      <div class="tally-foot">${bd.length} kind${bd.length===1?"":"s"} on the place</div></div>
+    <div class="tally t-tasks"><span class="tally-accent"></span>
+      <div class="tally-label">Chores due</div>
+      <div class="tally-num ${due?"alert":""}">${due}</div>
+      <div class="tally-foot">${due?"need attention":"all caught up"}</div></div>
+    <div class="tally t-money"><span class="tally-accent"></span>
+      <div class="tally-label">${esc(monthName)} net</div>
+      <div class="tally-num ${netClass}" style="font-size:30px">${fmtMoney(net)}</div>
+      <div class="tally-foot">${fmtMoney(inc)} in · ${fmtMoney(exp)} out</div></div>
+  </div>`;
+
+  // all-time running balance (profit / loss)
+  const all = allTimePL();
+  const allClass = all.net>0?"up":(all.net<0?"down":"");
+  html += `<div class="balance-bar">
+    <div class="balance-left">
+      <div class="bl-label">All-time profit / loss</div>
+      <div class="balance-net ${allClass}">${all.net<0?"−":""}${fmtMoney(Math.abs(all.net))}</div>
+    </div>
+    <div class="balance-right">
+      <div class="bstat"><div class="v in">${fmtMoney(all.inc)}</div><div class="k">total earned</div></div>
+      <div class="bstat"><div class="v out">${fmtMoney(all.exp)}</div><div class="k">total spent</div></div>
+      <div class="bstat"><div class="v">${state.finance.length}</div><div class="k">ledger entries</div></div>
+    </div>
+  </div>`;
+
+  // chores — week-ahead agenda (full width)
+  html += `<div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="g">✓</span>Chores — today &amp; the next 7 days</div>
+        <button class="btn btn-sm" data-quick="tasks"><span class="g">+</span> Add</button></div>
+      <div class="panel-body">${renderAgenda(choresAgenda(8))}</div>
+    </div>`;
+
+  // low stock + ready to harvest
+  html += `<div class="section-gap"></div><div class="panel-row">
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="g">▦</span>Low stock</div>
+        <button class="btn btn-sm" data-nav="inventory">Open supplies</button></div>
+      <div class="panel-body">${
+        low.length ? low.map(i=>`
+          <div class="lrow">
+            <div class="lrow-main">${esc(i.item)}<div class="sub">${esc(i.category||"")}</div></div>
+            <span class="low-flag mono">${(Number(i.qty)||0)} ${esc(i.unit||"")} left</span>
+          </div>`).join("")
+        : `<div class="panel-empty">Everything's stocked above its alert line.</div>`
+      }</div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="g">❀</span>Ready to harvest soon</div>
+        <button class="btn btn-sm" data-nav="crops">Open garden</button></div>
+      <div class="panel-body">${
+        ready.length ? ready.map(c=>{
+          const h=cropHarvest(c);
+          const d=daysBetween(new Date(),parseDate(h.from||h.to));
+          const pill = d<0?`<span class="due-pill over">${Math.abs(d)}d overdue</span>`
+                      : d===0?`<span class="due-pill today">today</span>`
+                      : `<span class="due-pill soon">in ${d}d</span>`;
+          return `<div class="lrow"><div class="lrow-main">${esc(c.name)}${c.variety?` · <span class="cell-sub">${esc(c.variety)}</span>`:""}
+            <div class="sub">${esc(c.bed||"")}</div></div>${pill}</div>`;
+        }).join("")
+        : `<div class="panel-empty">Nothing ripening in the next week.</div>`
+      }</div>
+    </div>
+  </div>`;
+
+  $("#content").innerHTML = html;
+}
+function taskRow(t, showPill){
+  if(showPill===undefined) showPill=true;
+  const d=parseDate(t.due); const diff = d?daysBetween(new Date(),d):null;
+  let pill="";
+  if(showPill && d){
+    if(diff<0) pill=`<span class="due-pill over">${Math.abs(diff)}d late</span>`;
+    else if(diff===0) pill=`<span class="due-pill today">today</span>`;
+    else pill=`<span class="due-pill soon">in ${diff}d</span>`;
+  }
+  return `<div class="lrow ${t.done?"done":""}">
+    <button class="chk" data-toggle="${t.id}" aria-label="Toggle done">${t.done?"✓":""}</button>
+    <div class="lrow-main">${esc(t.title)}
+      <div class="sub">${t.category&&t.category!=="—"?esc(t.category):""}${t.recurring&&t.recurring!=="Never"?` · repeats ${esc(t.recurring.toLowerCase())}`:""}</div>
+    </div>${pill}</div>`;
+}
+
+/* ---------- Render: generic collection table ---------- */
+const COLUMNS = {
+  animals:[
+    {h:"Name",r:a=>{const sub=[a.breed,acquiredLabel(a)].filter(Boolean).join(" · ");return `<span class="cell-name">${esc(a.name)}</span>`+(sub?`<div class="cell-sub">${esc(sub)}</div>`:"");}},
+    {h:"Type",r:a=>`<span class="chip teal">${esc(a.type||"—")}</span>`},
+    {h:"Sex",r:a=>esc(a.sex&&a.sex!=="—"?a.sex:"—"),num:true},
+    {h:"Age",r:a=>ageStr(a.birthdate),num:true},
+    {h:"Status",r:a=>statusChip(a.status)},
+  ],
+  crops:[
+    {h:"Crop",r:c=>`<span class="cell-name">${esc(c.name)}</span>`+(c.succession==="Yes"&&Number(c.successionDays)>0?`<span class="succ-badge" title="Succession planting">↻ every ${esc(c.successionDays)}d</span>`:"")+((c.variety||c.start&&c.start!=="—")?`<div class="cell-sub">${esc([c.variety,(c.start&&c.start!=="—"?c.start:"")].filter(Boolean).join(" · "))}</div>`:"")},
+    {h:"Bed",r:c=>esc(c.bed||"—")},
+    {h:"Planted",r:c=>{const p=cropPlantRange(c);return fmtRangeShort(p.from,p.to);},num:true},
+    {h:"Harvest (est.)",r:c=>{const h=cropHarvest(c);return fmtRangeShort(h.from,h.to)+(Number(c.dtm)>0?`<div class="cell-sub">${c.dtm}d to maturity</div>`:"");},num:true},
+    {h:"Status",r:c=>statusChip(cropStatus(c))},
+  ],
+  inventory:[
+    {h:"Item",r:i=>{const sub=[i.purchased?("bought "+fmtDateShort(i.purchased)):"", Number(i.cost)>0?fmtMoney(i.cost):""].filter(Boolean).join(" · ");return `<span class="cell-name">${esc(i.item)}</span>`+(sub?`<div class="cell-sub">${esc(sub)}</div>`:"");}},
+    {h:"Category",r:i=>`<span class="chip muted">${esc(i.category||"—")}</span>`},
+    {h:"On hand",r:i=>{const lowHit=Number(i.low)>0&&(Number(i.qty)||0)<=Number(i.low);
+      return `<span class="${lowHit?"low-flag":""}">${(Number(i.qty)||0)} ${esc(i.unit||"")}</span>`;},num:true},
+    {h:"Alert at",r:i=>i.low?esc(i.low+" "+(i.unit||"")):"—",num:true},
+  ],
+  tasks:[
+    {h:"",r:t=>{const td=isoLocal(new Date());const done=isDoneOn(t,td);return `<button class="chk" data-toggle="${t.id}" data-date="${td}" aria-label="Toggle done">${done?"✓":""}</button>`;},w:"36px"},
+    {h:"Chore",r:t=>{const strike=(!isRecurring(t) && t.done);return `<span class="cell-name ${strike?'cell-sub':''}" style="${strike?'text-decoration:line-through':''}">${esc(t.title)}</span>`
+      +(t.notes?`<div class="cell-sub">${esc(t.notes)}</div>`:"");}},
+    {h:"Area",r:t=>t.category&&t.category!=="—"?`<span class="chip muted">${esc(t.category)}</span>`:"—"},
+    {h:"Repeats",r:t=>t.recurring&&t.recurring!=="Never"?esc(t.recurring):"—"},
+    {h:"Due / today",r:t=>dueCell(t),num:true},
+  ],
+  plants:[
+    {h:"Plant",r:p=>`<span class="cell-name">${esc(p.name)}</span>`+(p.variety?`<div class="cell-sub">${esc(p.variety)}</div>`:"")},
+    {h:"Start",r:p=>p.start?`<span class="chip muted">${esc(p.start)}</span>`:"—"},
+    {h:"Start dates",r:p=>fmtMDRange(p.startDatesFrom,p.startDatesTo),num:true},
+    {h:"Days",r:p=>p.dtm?`<span class="mono">${esc(p.dtm)}d</span>`:"—",num:true},
+    {h:"Harvest (est.)",r:p=>{const h=plantHarvestMD(p);return fmtMDRange(h.from,h.to);},num:true},
+  ],
+  harvest:[
+    {h:"Date",r:h=>fmtDate(h.date),num:true},
+    {h:"What",r:h=>`<span class="cell-name">${esc(h.item)}</span>`},
+    {h:"Amount",r:h=>`<span class="mono">${(Number(h.qty)||0)} ${esc(h.unit||"")}</span>`,num:true},
+    {h:"Value → ledger",r:h=>{const v=harvestValue(h);return v>0?`<span class="lrow-amt in">${fmtMoney(v)}</span>`:`<span class="cell-sub">—</span>`;},num:true},
+    {h:"Notes",r:h=>esc(h.notes||"")},
+  ],
+  finance:[
+    {h:"Date",r:f=>fmtDate(f.date),num:true},
+    {h:"Type",r:f=>f.type==="Income"?`<span class="chip active">Income</span>`:`<span class="chip barn">Expense</span>`},
+    {h:"Category",r:f=>esc(f.category||"—")},
+    {h:"Description",r:f=>esc(f.description||"")},
+    {h:"Amount",r:f=>`<span class="lrow-amt ${f.type==="Income"?"in":"out"}">${f.type==="Income"?"+":"−"}${fmtMoney(f.amount).replace(cur(),cur())}</span>`,num:true},
+  ],
+  family:[
+    {h:"Name",r:p=>`<span class="fam-chip" style="background:${famColor(p.id)}"></span><span class="cell-name">${esc(p.name)}</span>`},
+    {h:"Role",r:p=>p.role&&p.role!=="—"?`<span class="chip muted">${esc(p.role)}</span>`:"—"},
+    {h:"Done (last 5d)",r:p=>{const n=recentChoreLog().filter(l=>l.by===p.id).length;return n?`<span class="mono">${n}</span>`:`<span class="cell-sub">—</span>`;},num:true},
+    {h:"Notes",r:p=>esc(p.notes||"")},
+  ],
+};
+function ageStr(b){
+  const d=parseDate(b); if(!d) return "—";
+  const days=daysBetween(d,new Date());
+  if(days<0) return "—";
+  if(days<31) return days+"d";
+  if(days<365){ return Math.floor(days/30.4)+"mo"; }
+  const y=Math.floor(days/365.25); const mo=Math.floor((days%365.25)/30.4);
+  return y+"y"+(mo?" "+mo+"mo":"");
+}
+function statusChip(s){
+  s=s||"—";
+  const map={Active:"active",Growing:"active",Harvesting:"warn",Planted:"teal",Planned:"muted",
+    Done:"muted",Failed:"barn",Sold:"muted",Butchered:"muted",Deceased:"muted","Gave away":"muted"};
+  return `<span class="chip ${map[s]||"muted"}">${esc(s)}</span>`;
+}
+function dueCell(t){
+  if(isRecurring(t)){
+    const today=startOfDay(new Date());
+    const doneToday=(t.completions||[]).includes(isoLocal(new Date()));
+    if(occursOn(t,today)) return doneToday?`<span class="cell-sub">✓ today</span>`:`<span class="due-pill today">today</span>`;
+    return `<span class="cell-sub">—</span>`;
+  }
+  if(t.done) return `<span class="cell-sub">done</span>`;
+  const d=parseDate(t.due); if(!d) return "—";
+  const diff=daysBetween(new Date(),d);
+  if(diff<0) return `<span class="due-pill over">${Math.abs(diff)}d late</span>`;
+  if(diff===0) return `<span class="due-pill today">today</span>`;
+  return `<span class="mono">${fmtDateShort(t.due)}</span>`;
+}
+
+function applyFilter(key, rows){
+  const f = filters[key]||{};
+  let out = rows.slice();
+  if(f.q){
+    const q=f.q.toLowerCase();
+    out = out.filter(r=>Object.values(r).some(v=>String(v).toLowerCase().includes(q)));
+  }
+  if(f.sel && f.sel!=="__all__"){
+    if(key==="crops"){
+      out = out.filter(r=> cropStatus(r)===f.sel);
+    } else {
+      const field = SCHEMAS[key].fields.find(x=>x.k===(key==="animals"?"type":key==="inventory"?"category":key==="finance"?"type":"status"));
+      const fk = field?field.k:"status";
+      out = out.filter(r=> (r[fk]||"")===f.sel);
+    }
+  }
+  if(key==="tasks" && !f.showDone){
+    out = out.filter(t=> isRecurring(t) || !t.done );
+  }
+  return out;
+}
+
+function renderCollection(key){
+  const sc=SCHEMAS[key];
+  $("#pageTitle").textContent=sc.nav;
+  $("#topActions").innerHTML=`<button class="btn btn-primary" data-add="${key}"><span class="g">+</span> Add ${esc(sc.singular)}</button>`;
+
+  // sort sensibly
+  let rows = state[key].slice();
+  if(key==="harvest"||key==="finance") rows.sort((a,b)=> (parseDate(b.date)||0)-(parseDate(a.date)||0));
+  else if(key==="tasks") rows.sort((a,b)=> (a.done?1:0)-(b.done?1:0) || ((parseDate(a.due)||8e15)-(parseDate(b.due)||8e15)));
+  else if(key==="crops") rows.sort((a,b)=> (parseDate(cropPlantRange(b).from)||0)-(parseDate(cropPlantRange(a).from)||0));
+
+  const filtered = applyFilter(key, rows);
+
+  // subtitle stats
+  $("#pageSub").textContent = collectionSub(key);
+
+  if(state[key].length===0){
+    $("#content").innerHTML = (key==="harvest"?marketPricePanel():"") + (key==="family"?homesteadNamePanel():"") + emptyBlock(key);
+    return;
+  }
+
+  // filter dropdown options
+  let selOptions="";
+  const filterField = {animals:"type",inventory:"category",finance:"type"}[key] || "status";
+  let opts=null;
+  if(key==="crops") opts=["Planned","Growing","Harvesting","Done"];
+  else if(SCHEMAS[key].fields.some(f=>f.k===filterField && f.type==="select") || filterField==="type"){
+    const fdef = SCHEMAS[key].fields.find(f=>f.k===filterField);
+    opts = fdef && fdef.options ? (typeof fdef.options==="function"?fdef.options():fdef.options) : [];
+  }
+  if(opts && opts.length){
+    const cur = (filters[key]&&filters[key].sel)||"__all__";
+    selOptions = `<select class="filter-sel" data-filtersel="${key}">
+      <option value="__all__">All</option>
+      ${opts.filter(o=>o!=="—").map(o=>`<option ${cur===o?"selected":""}>${esc(o)}</option>`).join("")}
+    </select>`;
+  }
+
+  const head = COLUMNS[key].map(c=>`<th ${c.w?`style="width:${c.w}"`:""}>${esc(c.h)}</th>`).join("")+"<th></th>";
+  const body = filtered.map(r=>{
+    const tds = COLUMNS[key].map(c=>`<td class="${c.num?"num":""}">${c.r(r)}</td>`).join("");
+    const extra = key==="plants" ? `<button class="btn btn-sm togarden" data-togarden="${r.id}" title="Create this year's planting">+ Garden</button>`
+                : key==="inventory" ? `<button class="btn btn-sm togarden" data-restock="${r.id}" title="Add stock and log the cost">+ Restock</button>`
+                : "";
+    const alwaysOn = (key==="plants"||key==="inventory");
+    return `<tr data-row="${r.id}">${tds}
+      <td><div class="row-actions ${alwaysOn?"always":""}">${extra}
+        <button class="icon-btn" data-edit="${key}:${r.id}" aria-label="Edit">✎</button>
+        <button class="icon-btn del" data-del="${key}:${r.id}" aria-label="Delete">✕</button>
+      </div></td></tr>`;
+  }).join("");
+
+  $("#content").innerHTML = `
+    ${key==="harvest"?marketPricePanel():""}
+    ${key==="family"?homesteadNamePanel():""}
+    <div class="toolbar">
+      <div class="search"><span class="mag">⌕</span>
+        <input type="text" placeholder="Search ${esc(sc.nav.toLowerCase())}…" data-search="${key}" value="${esc((filters[key]&&filters[key].q)||"")}">
+      </div>
+      ${selOptions}
+      ${key==="tasks"?`<label class="show-done"><input type="checkbox" data-showdone ${(filters.tasks&&filters.tasks.showDone)?"checked":""}> Show completed</label>`:""}
+      <span class="count-note">${filtered.length} of ${state[key].length}</span>
+    </div>
+    ${filtered.length? `<div class="table-wrap"><table>
+      <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
+      : `<div class="empty"><div class="empty-glyph">⌕</div><h3>No matches</h3><p>Nothing fits that search. Try clearing the filter.</p></div>`}
+  `;
+  const si=$('[data-search="'+key+'"]');
+  if(si && !suppressSearchFocus){ si.focus(); si.setSelectionRange(si.value.length,si.value.length); }
+}
+
+function collectionSub(key){
+  if(key==="animals"){ const a=activeAnimals().length; return `${a} active · ${state.animals.length} on record`; }
+  if(key==="inventory"){ const l=lowStock().length; return l?`${l} item${l===1?"":"s"} low on stock`:"all items stocked"; }
+  if(key==="tasks"){ const d=tasksDue().length; return d?`${d} due now`:"nothing overdue"; }
+  if(key==="harvest"){ const e=eggsThisWeek(); return `${e} eggs logged in the last 7 days`; }
+  if(key==="finance"){ const {net}=netThisMonth(); return `this month's net: ${fmtMoney(net)}  ·  tap a row to edit`; }
+  if(key==="crops"){ const g=state.crops.filter(c=>["Growing","Harvesting","Planted","Planted"].includes(cropStatus(c))).length; return `${g} in the ground`; }
+  if(key==="plants"){ return `${state.plants.length} saved plant${state.plants.length===1?"":"s"} · click “+ Garden” to plant one this year`; }
+  if(key==="family"){ return `${state.family.length} member${state.family.length===1?"":"s"} · chores can be checked off as “done by” each of them`; }
+  return "";
+}
+
+function emptyBlock(key){
+  const sc=SCHEMAS[key];
+  const blurbs={
+    animals:"No animals yet. Add your first hen, goat, or hive and keep tabs on the whole flock.",
+    crops:"The garden's empty on paper. Add a crop to track what's planted and when it'll be ready.",
+    plants:"Build a library of the plants you grow — variety, start method, days to maturity. Then each season just click “+ Garden” to plant one without re-typing it all.",
+    inventory:"No supplies logged. Add feed, seed, or tools with a cost and they go to the ledger as an expense — plus you get a heads-up before you run low.",
+    tasks:"No chores listed. Add one — set it to repeat and it'll roll forward each time you finish it.",
+    harvest:"No harvest logged. Record eggs, milk, or produce and watch the weekly tallies add up.",
+    finance:"The ledger's blank. Log what you spend and what you bring in to see your monthly net.",
+    family:"Add the people who pitch in. Then when you finish a chore you can record who did it, and see everyone's recent work in Completed.",
+  };
+  return `<div class="empty">
+    <div class="empty-glyph">${sc.glyph}</div>
+    <h3>No ${esc(sc.nav.toLowerCase())} yet</h3>
+    <p>${blurbs[key]}</p>
+    <button class="btn btn-primary" data-add="${key}"><span class="g">+</span> Add ${esc(sc.singular)}</button>
+  </div>`;
+}
+
+/* ---------- Modal form ---------- */
+let editing = null; // {key, id}
+let formData = {};  // working copy of the record being edited
+function openForm(key, record){
+  const sc=SCHEMAS[key];
+  editing = {key, id: record?record.id:null};
+  $("#modalTitle").textContent = (record?"Edit ":"Add ")+sc.title.toLowerCase();
+  formData = Object.assign({}, record||{});
+  renderFormBody(sc);
+  $("#modalBack").classList.add("open");
+  const first=$("#modalBody input,#modalBody select,#modalBody textarea");
+  if(first) setTimeout(()=>first.focus(),30);
+}
+function renderFormBody(sc){
+  const r=formData;
+  $("#modalBody").innerHTML = sc.fields.filter(f=>!f.showIf || f.showIf(r)).map(f=>fieldHtml(f,r)).join("");
+}
+function syncFormData(){
+  document.querySelectorAll("#modalBody [data-f]").forEach(el=>{ formData[el.dataset.f]=el.value; });
+  const md={};
+  document.querySelectorAll("#modalBody [data-md]").forEach(el=>{
+    const [key,part]=el.dataset.md.split(":"); (md[key]=md[key]||{})[part]=el.value;
+  });
+  Object.keys(md).forEach(key=>{ const m=md[key].m, d=md[key].d; formData[key]=(m&&d)?(m+"-"+d):""; });
+}
+function mdInputs(key, val){
+  const [mm,dd] = String(val||"").split("-");
+  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let mOpts=`<option value="">Month</option>`;
+  months.forEach((m,i)=>{ const v=String(i+1).padStart(2,"0"); mOpts+=`<option value="${v}" ${mm===v?"selected":""}>${m}</option>`; });
+  let dOpts=`<option value="">Day</option>`;
+  for(let i=1;i<=31;i++){ const v=String(i).padStart(2,"0"); dOpts+=`<option value="${v}" ${dd===v?"selected":""}>${i}</option>`; }
+  return `<span class="md-pair"><select class="md-sel" data-md="${key}:m">${mOpts}</select><select class="md-sel md-day" data-md="${key}:d">${dOpts}</select></span>`;
+}
+function fieldHtml(f,r){
+  if(f.type==="mdrange"){
+    return `<div class="field"><label>${esc(f.label)}</label>
+      <div class="md-range">${mdInputs(f.k+"From", r[f.k+"From"])}<span class="range-sep">to</span>${mdInputs(f.k+"To", r[f.k+"To"])}</div></div>`;
+  }
+  if(f.type==="plantref"){
+    const others=(state.plants||[]).filter(p=>p.id!==(editing&&editing.id));
+    const opts=others.map(p=>`<option value="${p.id}">${esc(p.name)}${p.variety?" — "+esc(p.variety):""}</option>`).join("");
+    return `<div class="field"><label>${esc(f.label)}</label>
+      <select data-plantref class="plantref">${others.length?`<option value="">Choose a plant to copy…</option>${opts}`:`<option value="">No other plants in the library yet</option>`}</select></div>`;
+  }
+  if(f.type==="daterange"){
+    const vf=esc(r[f.k+"From"]!=null?r[f.k+"From"]:"");
+    const vt=esc(r[f.k+"To"]!=null?r[f.k+"To"]:"");
+    return `<div class="field"><label>${esc(f.label)}</label>
+      <div class="range-row">
+        <input data-f="${f.k}From" type="date" value="${vf}" aria-label="${esc(f.label)} start">
+        <span class="range-sep">to</span>
+        <input data-f="${f.k}To" type="date" value="${vt}" aria-label="${esc(f.label)} end">
+      </div></div>`;
+  }
+  if(f.type==="computed"){
+    const txt = f.compute ? f.compute(r) : "";
+    return `<div class="field"><label>${esc(f.label)}</label>
+      <div class="computed-val" data-computed="${f.k}">${esc(txt)}</div></div>`;
+  }
+  let val = r[f.k];
+  if(val==null){ val = f.def==="today"?todayStr():(f.def!=null?f.def:""); }
+  const id="f_"+f.k;
+  const req=f.required?'<span class="req">*</span>':"";
+  let input;
+  if(f.type==="select"){
+    const opts = typeof f.options==="function" ? f.options() : f.options;
+    const addOpt = f.addable ? `<option value="__add__">＋ Add a new ${esc(f.label.toLowerCase())}…</option>` : "";
+    input=`<select id="${id}" data-f="${f.k}">${opts.map(o=>`<option ${String(val)===String(o)?"selected":""}>${esc(o)}</option>`).join("")}${addOpt}</select>`;
+  } else if(f.type==="textarea"){
+    input=`<textarea id="${id}" data-f="${f.k}" placeholder="${esc(f.ph||"")}">${esc(val)}</textarea>`;
+  } else {
+    const t=f.type==="number"?"number":(f.type==="date"?"date":"text");
+    const step=f.type==="number"?' step="any"':"";
+    input=`<input id="${id}" data-f="${f.k}" type="${t}"${step} placeholder="${esc(f.ph||"")}" value="${esc(val)}">`;
+  }
+  const monoClass=(f.type==="number")?" field-mono":"";
+  return `<div class="field${monoClass}"><label for="${id}">${esc(f.label)} ${req}</label>${input}</div>`;
+}
+function saveForm(){
+  const {key,id}=editing; const sc=SCHEMAS[key];
+  const obj = id ? Object.assign({}, state[key].find(x=>x.id===id)) : {id:uid()};
+  let firstRequired=null;
+  for(const f of sc.fields){
+    if(f.type==="computed" || f.type==="plantref") continue;
+    if(f.type==="daterange"){
+      const a=$('#modalBody [data-f="'+f.k+'From"]');
+      const b=$('#modalBody [data-f="'+f.k+'To"]');
+      const av=a?a.value:"", bv=b?b.value:"";
+      obj[f.k+"From"]=av;
+      obj[f.k+"To"]=bv||av;
+      continue;
+    }
+    if(f.type==="mdrange"){
+      const rd=(side)=>{ const m=$('#modalBody [data-md="'+f.k+side+':m"]'); const d=$('#modalBody [data-md="'+f.k+side+':d"]'); return (m&&d&&m.value&&d.value)?(m.value+"-"+d.value):""; };
+      const af=rd("From"), at=rd("To");
+      obj[f.k+"From"]=af;
+      obj[f.k+"To"]=at||af;
+      continue;
+    }
+    const el=$('#modalBody [data-f="'+f.k+'"]');
+    let v=el?el.value.trim():"";
+    if(f.required && !v){ if(!firstRequired) firstRequired=el; }
+    obj[f.k]=v;
+  }
+  if(firstRequired){ firstRequired.focus(); firstRequired.style.borderColor="var(--barn)"; return; }
+  if(key==="crops"){ const h=cropHarvest(obj); obj.harvestFrom=h.from||""; obj.harvestTo=h.to||""; }
+  if(key==="plants"){ const h=plantHarvestMD(obj); obj.harvestDatesFrom=h.from; obj.harvestDatesTo=h.to; delete obj.copyFrom; }
+  let extra="";
+  if(key==="animals"){
+    syncAnimalLedger(obj);
+    if(obj.acquired==="Purchased" && Number(obj.price)>0) extra=" · "+fmtMoney(obj.price)+" logged to ledger";
+  }
+  if(key==="harvest"){
+    syncHarvestLedger(obj);
+    const v=harvestValue(obj); if(v>0) extra=" · "+fmtMoney(v)+" saved → ledger";
+  }
+  if(key==="inventory"){
+    syncSupplyLedger(obj);
+    if(Number(obj.cost)>0) extra=" · "+fmtMoney(obj.cost)+" expense → ledger";
+  }
+  if(key==="plants"){
+    if(obj.start!=="Purchase") obj.price="";
+    syncPlantLedger(obj);
+    if(obj.start==="Purchase" && Number(obj.price)>0) extra=" · "+fmtMoney(obj.price)+" expense → ledger";
+  }
+  if(id){
+    const idx=state[key].findIndex(x=>x.id===id); state[key][idx]=obj;
+  } else {
+    state[key].push(obj);
+  }
+  save(); closeModal();
+  toast((id?"Updated":"Added")+" "+sc.singular+extra);
+  rerender();
+}
+function updateComputed(){
+  if(!editing) return;
+  const sc=SCHEMAS[editing.key]; if(!sc) return;
+  syncFormData();
+  sc.fields.filter(f=>f.type==="computed").forEach(f=>{
+    const el=document.querySelector('#modalBody [data-computed="'+f.k+'"]');
+    if(el && f.compute) el.textContent=f.compute(formData);
+  });
+}
+function closeModal(){ $("#modalBack").classList.remove("open"); editing=null; }
+
+/* ---------- Mutations ---------- */
+function acquiredLabel(a){
+  if(!a.acquired || a.acquired==="—") return "";
+  if(a.acquired==="Purchased") return Number(a.price)>0 ? "Purchased "+fmtMoney(a.price) : "Purchased";
+  return a.acquired;
+}
+// keep a purchased animal's expense in sync with the ledger (create/update/remove, idempotent)
+function syncAnimalLedger(a){
+  const want = a.acquired==="Purchased" && Number(a.price)>0;
+  const amount = Number(a.price)||0;
+  const date = a.birthdate || todayStr();
+  const desc = "Purchased "+(a.name||"animal")+(a.type?" ("+a.type+")":"");
+  const entry = {type:"Expense",category:"Livestock",date,amount:String(amount),description:desc};
+  if(a.purchaseLedgerId){
+    const idx=state.finance.findIndex(f=>f.id===a.purchaseLedgerId);
+    if(want){
+      if(idx>=0) Object.assign(state.finance[idx], entry);
+      else { const fid=uid(); state.finance.push(Object.assign({id:fid}, entry)); a.purchaseLedgerId=fid; }
+    } else {
+      if(idx>=0) state.finance.splice(idx,1);
+      a.purchaseLedgerId="";
+    }
+  } else if(want){
+    const fid=uid(); state.finance.push(Object.assign({id:fid}, entry)); a.purchaseLedgerId=fid;
+  }
+}
+// keep a supply purchase's expense in sync with the ledger (idempotent)
+function syncSupplyLedger(it){
+  const want = Number(it.cost)>0;
+  const amount = Number(it.cost)||0;
+  const date = it.purchased || todayStr();
+  const qtyStr = (Number(it.qty)>0) ? (Number(it.qty)+" "+(it.unit||"")).trim()+" " : "";
+  const desc = "Bought "+qtyStr+(it.item||"supplies");
+  const entry = {type:"Expense",category:"Supplies",date,amount:String(amount),description:desc};
+  if(it.supplyLedgerId){
+    const idx=state.finance.findIndex(f=>f.id===it.supplyLedgerId);
+    if(want){
+      if(idx>=0) Object.assign(state.finance[idx], entry);
+      else { const fid=uid(); state.finance.push(Object.assign({id:fid}, entry)); it.supplyLedgerId=fid; }
+    } else {
+      if(idx>=0) state.finance.splice(idx,1);
+      it.supplyLedgerId="";
+    }
+  } else if(want){
+    const fid=uid(); state.finance.push(Object.assign({id:fid}, entry)); it.supplyLedgerId=fid;
+  }
+}
+let restockingId = null;
+function openRestock(itemId){
+  const it=state.inventory.find(x=>x.id===itemId); if(!it) return;
+  restockingId=itemId;
+  $("#restockTitle").textContent = "Restock: "+(it.item||"supply");
+  $("#restockBody").innerHTML = `
+    <p class="vp-intro">On hand now: <span class="mono">${Number(it.qty)||0} ${esc(it.unit||"")}</span></p>
+    <div class="field"><label>Quantity added</label>
+      <div class="range-row"><input id="rsQty" class="mono" type="number" step="any" placeholder="0"><span class="range-sep">${esc(it.unit||"units")}</span></div></div>
+    <div class="field"><label>Cost</label>
+      <input id="rsCost" class="mono" type="number" step="any" placeholder="total ${esc(cur())} — added to the ledger"></div>
+    <div class="field"><label>Date bought</label>
+      <input id="rsDate" type="date" value="${todayStr()}"></div>
+    <div class="vp-preview" id="rsPreview"></div>`;
+  $("#restockBack").classList.add("open");
+  setTimeout(()=>{ const f=$("#rsQty"); if(f) f.focus(); },30);
+  updateRestockPreview();
+}
+function updateRestockPreview(){
+  const it=state.inventory.find(x=>x.id===restockingId); const el=$("#rsPreview"); if(!it||!el) return;
+  const added=Number($("#rsQty").value)||0;
+  const cost=Number($("#rsCost").value)||0;
+  const newTotal=(Number(it.qty)||0)+added;
+  el.innerHTML = `New total: <b>${newTotal} ${esc(it.unit||"")}</b>`+(cost>0?` · adds a <b>${fmtMoney(cost)}</b> expense to the ledger`:` · no cost entered`);
+}
+function saveRestock(){
+  const it=state.inventory.find(x=>x.id===restockingId); if(!it){ closeRestock(); return; }
+  const added=Number($("#rsQty").value)||0;
+  const cost=Number($("#rsCost").value)||0;
+  const date=$("#rsDate").value||todayStr();
+  if(added<=0 && cost<=0){ closeRestock(); return; }
+  if(added>0) it.qty=(Number(it.qty)||0)+added;
+  if(cost>0){
+    const fid=uid();
+    const qtyStr=(added>0)?(added+" "+(it.unit||"")).trim()+" ":"";
+    state.finance.push({id:fid, type:"Expense", category:"Supplies", date, amount:String(cost), description:"Restocked "+qtyStr+(it.item||"supplies")});
+    it.restockLedgerIds = it.restockLedgerIds||[];
+    it.restockLedgerIds.push(fid);
+  }
+  save(); closeRestock(); rerender();
+  toast("Restocked"+(cost>0?" · "+fmtMoney(cost)+" expense → ledger":""));
+}
+function closeRestock(){ $("#restockBack").classList.remove("open"); restockingId=null; }
+/* ---------- Family + chore completion log ---------- */
+const FAM_COLORS = ["#9C3326","#B07D17","#3E7C6A","#5B6E8C","#8C5B7A","#6E8C3E","#A6622B","#46708C"];
+function famColor(id){
+  const i=(state.family||[]).findIndex(p=>p.id===id);
+  return i>=0 ? FAM_COLORS[i%FAM_COLORS.length] : "var(--ink-faint)";
+}
+function famName(id){ const p=(state.family||[]).find(x=>x.id===id); return p?p.name:""; }
+function pruneChoreLog(){
+  const cut = Date.now() - 5*24*3600*1000;
+  state.choreLog = (state.choreLog||[]).filter(l=> (l.at||0) >= cut );
+}
+function recentChoreLog(){
+  pruneChoreLog();
+  return (state.choreLog||[]).slice().sort((a,b)=> (b.at||0)-(a.at||0));
+}
+function willComplete(t, dateStr){
+  if(isRecurring(t)) return !((t.completions||[]).includes(dateStr || isoLocal(new Date())));
+  return !t.done;
+}
+function applyComplete(id, dateStr, by){
+  const t=state.tasks.find(x=>x.id===id); if(!t) return;
+  const ds = dateStr || isoLocal(new Date());
+  if(isRecurring(t)){ t.completions=t.completions||[]; if(!t.completions.includes(ds)) t.completions.push(ds); }
+  else t.done=true;
+  state.choreLog = state.choreLog||[];
+  state.choreLog.push({ id:uid(), taskId:id, title:t.title||"", category:t.category||"", date:ds, by:by||"", at:Date.now() });
+  pruneChoreLog(); save(); rerender();
+  toast("Chore completed"+(by?" · "+famName(by):"")+" ✓");
+}
+function applyUncomplete(id, dateStr){
+  const t=state.tasks.find(x=>x.id===id); if(!t) return;
+  const ds = dateStr || isoLocal(new Date());
+  if(isRecurring(t)){ t.completions=(t.completions||[]).filter(d=>d!==ds); }
+  else t.done=false;
+  // remove the matching log entry (recurring: same date; one-off: any for this task)
+  state.choreLog = (state.choreLog||[]).filter(l=> isRecurring(t) ? !(l.taskId===id && l.date===ds) : l.taskId!==id );
+  save(); rerender(); toast("Marked not done");
+}
+function toggleTask(id, dateStr){
+  const t=state.tasks.find(x=>x.id===id); if(!t) return;
+  if(willComplete(t, dateStr)){
+    if((state.family||[]).length) openByPicker(id, dateStr || isoLocal(new Date()), t.title||"chore");
+    else applyComplete(id, dateStr, "");
+  } else {
+    applyUncomplete(id, dateStr);
+  }
+}
+let byPick = null; // {id, date}
+function openByPicker(id, dateStr, title){
+  byPick = {id, date:dateStr};
+  const people = state.family||[];
+  $("#byTitle").textContent = "Who did it?";
+  $("#byBody").innerHTML = `
+    <p class="vp-intro">Completed: <b>${esc(title)}</b></p>
+    <div class="by-list">
+      ${people.map(p=>`<button class="by-opt" data-by="${p.id}"><span class="fam-chip" style="background:${famColor(p.id)}"></span>${esc(p.name)}${p.role&&p.role!=="—"?`<span class="by-role">${esc(p.role)}</span>`:""}</button>`).join("")}
+      <button class="by-opt by-skip" data-by="__none__">Skip — no one in particular</button>
+    </div>`;
+  $("#byBack").classList.add("open");
+}
+function closeByPicker(){ $("#byBack").classList.remove("open"); byPick=null; }
+function byChoose(val){
+  if(!byPick){ closeByPicker(); return; }
+  const {id,date}=byPick;
+  closeByPicker();
+  applyComplete(id, date, val==="__none__"?"":val);
+}
+function delRecord(key,id){
+  const sc=SCHEMAS[key];
+  const rec=state[key].find(x=>x.id===id);
+  const label = rec ? (rec.name||rec.item||rec.title||rec.description||sc.singular) : sc.singular;
+  let linkedIds=[];
+  if(rec){
+    if(key==="animals" && rec.purchaseLedgerId) linkedIds.push(rec.purchaseLedgerId);
+    if(key==="harvest" && rec.savingsLedgerId) linkedIds.push(rec.savingsLedgerId);
+    if(key==="inventory"){ if(rec.supplyLedgerId) linkedIds.push(rec.supplyLedgerId); if(Array.isArray(rec.restockLedgerIds)) linkedIds.push(...rec.restockLedgerIds); }
+    if(key==="plants" && rec.plantLedgerId) linkedIds.push(rec.plantLedgerId);
+  }
+  linkedIds = linkedIds.filter(lid=>state.finance.some(f=>f.id===lid));
+  const n=linkedIds.length;
+  const msg = "Delete \""+label+"\"? This can't be undone (your last backup still has it)."+(n?`\n\nIts ${n===1?"linked ledger entry":n+" linked ledger entries"} will also be removed.`:"");
+  if(!confirm(msg)) return;
+  if(n) state.finance=state.finance.filter(f=>!linkedIds.includes(f.id));
+  state[key]=state[key].filter(x=>x.id!==id); save(); toast("Deleted"); rerender();
+}
+
+/* ---------- Backup / restore / sample / clear ---------- */
+function backup(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="homestead-backup-"+todayStr()+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast("Backup saved to your downloads");
+}
+function restore(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      if(!data || typeof data!=="object" || !("animals" in data)) throw new Error("bad");
+      if(!confirm("Replace everything currently in this ledger with the contents of this backup?")) return;
+      ["animals","crops","inventory","tasks","harvest","finance"].forEach(k=>{ data[k]=Array.isArray(data[k])?data[k]:[]; });
+      if(!data.meta) data.meta={created:Date.now(),currency:"$"};
+      state=data; save(); rerender(); toast("Backup restored");
+    }catch(e){ alert("That doesn't look like a Homestead Ledger backup file."); }
+  };
+  reader.readAsText(file);
+}
+function loadSample(){
+  if(ORDER.slice(1).some(k=>state[k].length)){
+    if(!confirm("Load example data on top of what's here? Existing records stay; sample ones are added.")) return;
+  }
+  const t=todayStr(), d=(off)=>{const x=new Date();x.setDate(x.getDate()+off);return x.toISOString().slice(0,10);};
+  const add=(k,arr)=>arr.forEach(o=>state[k].push(Object.assign({id:uid()},o)));
+  add("animals",[
+    {name:"Henrietta",type:"Chicken",breed:"Rhode Island Red",sex:"Female",birthdate:d(-540),status:"Active",acquired:"Purchased",price:"22.00",notes:"Best layer."},
+    {name:"Marigold",type:"Chicken",breed:"Buff Orpington",sex:"Female",birthdate:d(-420),status:"Active",acquired:"Bred / born here"},
+    {name:"Clover",type:"Goat",breed:"Nigerian Dwarf",sex:"Female",birthdate:d(-800),status:"Active",acquired:"Purchased",price:"175.00",notes:"In milk."},
+    {name:"Biscuit",type:"Goat",breed:"Nigerian Dwarf",sex:"Male",birthdate:d(-220),status:"Active",acquired:"Bred / born here"},
+    {name:"Hive #1",type:"Bee hive",breed:"Italian",birthdate:d(-300),status:"Active",acquired:"Purchased",price:"165.00"},
+  ]);
+  state.animals.forEach(a=>{ if(a.acquired==="Purchased" && Number(a.price)>0 && !a.purchaseLedgerId) syncAnimalLedger(a); });
+  add("crops",[
+    {name:"Tomato",variety:"San Marzano",bed:"Bed A",start:"Start indoors",plantedFrom:d(-70),plantedTo:d(-64),transplantFrom:d(-30),transplantTo:d(-24),dtm:"75",status:"Growing"},
+    {name:"Green beans",variety:"Blue Lake",bed:"Bed C",start:"Direct sow outdoors",plantedFrom:d(-58),plantedTo:d(-50),dtm:"55",status:"Harvesting"},
+    {name:"Garlic",variety:"Music",bed:"Bed B",start:"Direct sow outdoors",plantedFrom:d(-250),plantedTo:d(-244),dtm:"240",status:"Harvesting"},
+    {name:"Winter squash",variety:"Butternut",bed:"Back field",start:"Start indoors",plantedFrom:d(-30),plantedTo:d(-24),transplantFrom:d(-8),transplantTo:d(-2),dtm:"95",status:"Growing"},
+    {name:"Lettuce",variety:"Buttercrunch",bed:"Bed D",start:"Direct sow outdoors",plantedFrom:d(-14),plantedTo:d(7),dtm:"50",status:"Planted",succession:"Yes",successionDays:"14"},
+  ]);
+  add("plants",[
+    {name:"Tomato",variety:"San Marzano",start:"Start inside",startDatesFrom:"03-15",startDatesTo:"03-31",transplantDatesFrom:"05-20",transplantDatesTo:"06-01",dtm:"75"},
+    {name:"Green beans",variety:"Blue Lake",start:"Direct sow",startDatesFrom:"05-20",startDatesTo:"06-10",dtm:"55"},
+    {name:"Carrots",variety:"Danvers",start:"Direct sow",startDatesFrom:"04-15",startDatesTo:"05-15",dtm:"70"},
+    {name:"Lettuce",variety:"Buttercrunch",start:"Direct sow",startDatesFrom:"04-01",startDatesTo:"04-20",dtm:"50"},
+    {name:"Winter squash",variety:"Butternut",start:"Start inside",startDatesFrom:"04-20",startDatesTo:"05-01",transplantDatesFrom:"05-25",transplantDatesTo:"06-05",dtm:"95"},
+  ]);
+  add("inventory",[
+    {item:"Layer feed",category:"Feed",qty:2,unit:"bags",low:2,notes:"50lb bags",purchased:d(-12),cost:"32.50"},
+    {item:"Straw",category:"Bedding",qty:3,unit:"bales",low:4,purchased:d(-20),cost:"24.00"},
+    {item:"Tomato seeds",category:"Seed",qty:12,unit:"packets",low:0,purchased:d(-40),cost:"18.75"},
+    {item:"Canning lids",category:"Hardware",qty:8,unit:"boxes",low:6,purchased:d(-60),cost:"12.00"},
+    {item:"Strawberry jam",category:"Preserved food",qty:14,unit:"jars",low:0,notes:"Homemade — no cost"},
+  ]);
+  state.inventory.forEach(it=>{ if(Number(it.cost)>0 && !it.supplyLedgerId) syncSupplyLedger(it); });
+  add("tasks",[
+    {title:"Collect eggs",category:"Animals",due:t,recurring:"Daily",done:false},
+    {title:"Refill water troughs",category:"Animals",due:t,recurring:"Daily",done:false},
+    {title:"Water the garden beds",category:"Garden",due:t,recurring:"Daily",done:false},
+    {title:"Muck out goat pen",category:"Animals",due:d(-1),recurring:"Weekly",done:false},
+    {title:"Order more layer feed",category:"Errand",due:d(1),recurring:"Never",done:false},
+    {title:"Check hive for swarm cells",category:"Animals",due:d(3),recurring:"Weekly",done:false},
+  ]);
+  add("harvest",[
+    {date:d(-6),item:"Eggs",qty:5,unit:"count"},
+    {date:d(-5),item:"Eggs",qty:6,unit:"count"},
+    {date:d(-4),item:"Eggs",qty:4,unit:"count"},
+    {date:d(-3),item:"Eggs",qty:6,unit:"count"},
+    {date:d(-2),item:"Eggs",qty:5,unit:"count"},
+    {date:d(-1),item:"Eggs",qty:6,unit:"count",notes:"One double-yolker"},
+    {date:d(-2),item:"Goat milk",qty:1.5,unit:"qt"},
+    {date:d(-3),item:"Green beans",qty:2,unit:"lb"},
+  ]);
+  add("finance",[
+    {date:d(-8),type:"Income",category:"Eggs",amount:"24.00",description:"Egg sales — farmstand"},
+    {date:d(-2),type:"Income",category:"Produce",amount:"40.00",description:"Beans & tomatoes at market"},
+  ]);
+  add("family",[
+    {name:"Sam",role:"Adult"},
+    {name:"Mia",role:"Teen"},
+    {name:"Ben",role:"Child"},
+  ]);
+  state.harvest.forEach(h=>{ if(!h.savingsLedgerId) syncHarvestLedger(h); });
+  // a few recent completions, attributed to family, within the last 5 days
+  const eggs=state.tasks.find(t=>t.title==="Collect eggs");
+  const water=state.tasks.find(t=>t.title==="Water the garden beds");
+  const sam=state.family[0], mia=state.family[1], ben=state.family[2];
+  const ms=(n)=>Date.now()-n*24*3600*1000;
+  if(eggs&&water&&sam){
+    state.choreLog.push(
+      {id:uid(),taskId:eggs.id,title:eggs.title,category:eggs.category,date:d(-1),by:ben.id,at:ms(1)},
+      {id:uid(),taskId:water.id,title:water.title,category:water.category,date:d(-1),by:mia.id,at:ms(1)},
+      {id:uid(),taskId:eggs.id,title:eggs.title,category:eggs.category,date:d(-2),by:sam.id,at:ms(2)},
+      {id:uid(),taskId:water.id,title:water.title,category:water.category,date:d(-3),by:ben.id,at:ms(3)}
+    );
+    // mark those recurring occurrences done so they don't double-show as outstanding
+    eggs.completions=[d(-1),d(-2)]; water.completions=[d(-1),d(-3)];
+  }
+  pruneChoreLog();
+  save(); rerender(); toast("Example data loaded");
+}
+function clearAll(){
+  if(!confirm("Erase ALL homestead data on this computer? Back up first if you might want it later. This can't be undone.")) return;
+  if(!confirm("Really erase everything? Last chance.")) return;
+  state=emptyState(); save(); view="dashboard"; rerender(); toast("All data cleared");
+}
+
+/* ---------- Planting calendar ---------- */
+// Windows are weeks relative to last spring frost (LSF) unless ref:"fall"
+// (relative to first fall frost, FFF), or a fixed months:[start,end] (0-indexed).
+// phase: "indoor" (start seeds inside), "out" (sow/transplant outdoors), "harvest".
+const PLANTING_GUIDE = [
+  {crop:"Tomatoes", hint:"warm-season · transplant", bands:[{p:"indoor",w:[-8,-6]},{p:"out",w:[1,3]},{p:"harvest",w:[10,18]}]},
+  {crop:"Peppers", hint:"warm-season · transplant", bands:[{p:"indoor",w:[-9,-7]},{p:"out",w:[2,4]},{p:"harvest",w:[12,20]}]},
+  {crop:"Eggplant", hint:"warm-season · transplant", bands:[{p:"indoor",w:[-8,-6]},{p:"out",w:[2,4]},{p:"harvest",w:[12,19]}]},
+  {crop:"Broccoli", hint:"cool-season · transplant", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,-1]},{p:"harvest",w:[5,11]}]},
+  {crop:"Cabbage", hint:"cool-season · transplant", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,-1]},{p:"harvest",w:[7,13]}]},
+  {crop:"Kale", hint:"cool-season · hardy", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,0]},{p:"harvest",w:[6,16]}]},
+  {crop:"Lettuce", hint:"cool-season · succession", bands:[{p:"out",w:[-4,3]},{p:"harvest",w:[2,12]}]},
+  {crop:"Spinach", hint:"cool-season · direct sow", bands:[{p:"out",w:[-6,-2]},{p:"harvest",w:[-1,6]}]},
+  {crop:"Peas", hint:"cool-season · direct sow", bands:[{p:"out",w:[-6,-3]},{p:"harvest",w:[2,8]}]},
+  {crop:"Carrots", hint:"direct sow", bands:[{p:"out",w:[-3,4]},{p:"harvest",w:[7,14]}]},
+  {crop:"Beets", hint:"direct sow", bands:[{p:"out",w:[-3,3]},{p:"harvest",w:[6,12]}]},
+  {crop:"Radishes", hint:"fast · succession", bands:[{p:"out",w:[-4,6]},{p:"harvest",w:[-1,9]}]},
+  {crop:"Onions", hint:"from sets/transplant", bands:[{p:"out",w:[-3,0]},{p:"harvest",w:[10,16]}]},
+  {crop:"Potatoes", hint:"plant seed potatoes", bands:[{p:"out",w:[-2,2]},{p:"harvest",w:[11,17]}]},
+  {crop:"Bush beans", hint:"warm-season · direct sow", bands:[{p:"out",w:[1,6]},{p:"harvest",w:[8,14]}]},
+  {crop:"Cucumbers", hint:"warm-season", bands:[{p:"indoor",w:[-3,-2]},{p:"out",w:[1,4]},{p:"harvest",w:[8,14]}]},
+  {crop:"Zucchini", hint:"warm-season", bands:[{p:"indoor",w:[-3,-2]},{p:"out",w:[1,4]},{p:"harvest",w:[8,13]}]},
+  {crop:"Winter squash", hint:"warm-season · long", bands:[{p:"indoor",w:[-3,-2]},{p:"out",w:[1,3]},{p:"harvest",w:[16,22]}]},
+  {crop:"Pumpkins", hint:"warm-season · long", bands:[{p:"out",w:[1,3]},{p:"harvest",w:[16,22]}]},
+  {crop:"Sweet corn", hint:"warm-season · direct sow", bands:[{p:"out",w:[1,4]},{p:"harvest",w:[12,16]}]},
+  {crop:"Basil", hint:"warm-season · tender", bands:[{p:"indoor",w:[-6,-4]},{p:"out",w:[1,3]},{p:"harvest",w:[7,18]}]},
+  {crop:"Garlic", hint:"plant fall · harvest summer", bands:[{p:"out",w:[-2,2],ref:"fall"},{p:"harvest",m:[6,7]}]},
+];
+const PHASE_LABEL = {indoor:"Start indoors", out:"Sow / transplant outside", harvest:"Harvest"};
+
+function frostDate(mmdd){
+  const [m,d] = (mmdd||"05-15").split("-").map(Number);
+  return new Date(new Date().getFullYear(), (m||5)-1, d||15);
+}
+function addDays(date,n){ const x=new Date(date); x.setDate(x.getDate()+n); return x; }
+function dateToFrac(date){
+  const m=date.getMonth();
+  const dim=new Date(date.getFullYear(),m+1,0).getDate();
+  return m + (date.getDate()-1)/dim;
+}
+function clampFrac(date){
+  const y=new Date().getFullYear();
+  if(date.getFullYear()<y) return 0;
+  if(date.getFullYear()>y) return 12;
+  return dateToFrac(date);
+}
+function bandRange(band, lsf, fff){
+  if(band.m) return [band.m[0], band.m[1]+1];
+  const anchor = band.ref==="fall" ? fff : lsf;
+  const s=clampFrac(addDays(anchor, band.w[0]*7));
+  const e=clampFrac(addDays(anchor, band.w[1]*7));
+  return [Math.min(s,e), Math.max(s,e)];
+}
+function methodColor(s){
+  s=s||"";
+  if(/indoor/i.test(s)) return "var(--ochre)";
+  if(/direct|outdoor|transplant/i.test(s)) return "var(--good)";
+  return "var(--ink-faint)";
+}
+function statusBarColor(s){
+  const map={Planned:"var(--rule)",Planted:"var(--teal)",Growing:"var(--teal)",
+    Harvesting:"var(--ochre)",Done:"#c4ccba",Failed:"var(--barn)"};
+  return map[s] || "var(--teal)";
+}
+function renderCompleted(){
+  $("#pageTitle").textContent="Completed chores";
+  $("#pageSub").textContent="Completions from the last 5 days";
+  $("#topActions").innerHTML=`<button class="btn" data-nav="tasks">Back to chores</button>`;
+  const log=recentChoreLog();
+  if(!log.length){
+    $("#content").innerHTML=`<div class="empty"><div class="empty-glyph">❒</div><h3>Nothing completed yet</h3>
+      <p>As you check off chores, they appear here for five days — along with who did them.</p></div>`;
+    return;
+  }
+  const groups={};
+  log.forEach(l=>{ (groups[l.date]=groups[l.date]||[]).push(l); });
+  const today=isoLocal(new Date());
+  const yest=isoLocal(addDays(startOfDay(new Date()),-1));
+  const days=Object.keys(groups).sort((a,b)=> (parseDate(b)||0)-(parseDate(a)||0));
+  const body=days.map(d=>{
+    const label = d===today?"Today" : d===yest?"Yesterday" : fmtDateShort(d);
+    const rows=groups[d].map(l=>{
+      const by = l.by ? `<span class="by-tag" style="--c:${famColor(l.by)}">${esc(famName(l.by)||"—")}</span>` : `<span class="by-tag none">unassigned</span>`;
+      const cat = l.category&&l.category!=="—"?`<span class="chip muted">${esc(l.category)}</span>`:"";
+      return `<div class="done-row">
+        <div class="done-main"><span class="done-title">${esc(l.title)}</span> ${cat}</div>
+        ${by}
+        <button class="icon-btn" data-uncomplete="${l.taskId}:${l.date}" title="Undo — mark not done">↩</button>
+      </div>`;
+    }).join("");
+    return `<div class="done-day"><div class="agenda-day"><span class="agenda-label">${esc(label)}</span><span class="agenda-date">${groups[d].length} done</span></div>${rows}</div>`;
+  }).join("");
+  $("#content").innerHTML = `<div class="panel"><div class="panel-body" style="padding:4px 6px">${body}</div></div>
+    <p class="done-foot">Completions older than 5 days drop off here automatically — your chores stay marked done.</p>`;
+}
+function renderPlanting(){
+  const lsf=frostDate(state.meta.frostSpring), fff=frostDate(state.meta.frostFall);
+  const months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const todayFrac=dateToFrac(new Date());
+  const thisMonth=new Date().getMonth();
+
+  $("#pageTitle").textContent="Planting calendar";
+  $("#pageSub").textContent=`last spring frost ~ ${fmtDateShort(new Date().getFullYear()+"-"+state.meta.frostSpring)} · first fall frost ~ ${fmtDateShort(new Date().getFullYear()+"-"+state.meta.frostFall)}`;
+  $("#topActions").innerHTML=`<button class="btn" data-nav="crops">Open garden list</button>`;
+
+  // this-month actions
+  const buckets={indoor:[],out:[],harvest:[]};
+  PLANTING_GUIDE.forEach(g=>{
+    g.bands.forEach(b=>{
+      const [s,e]=bandRange(b,lsf,fff);
+      if(s < thisMonth+1 && e > thisMonth) buckets[b.p].push(g.crop);
+    });
+  });
+  const monthName=new Date().toLocaleDateString(undefined,{month:"long"});
+  const line=(p)=> buckets[p].length
+      ? `<div class="gm-line"><span class="gm-key"><span class="cal-swatch sw-${p}"></span>${PHASE_LABEL[p]}</span><span class="gm-crops">${buckets[p].map(esc).join(", ")}</span></div>`
+      : "";
+  const anyThisMonth = buckets.indoor.length||buckets.out.length||buckets.harvest.length;
+
+  // frost editor
+  const yr=new Date().getFullYear();
+  const editor=`<div class="frost-edit">
+    <div class="fe-field"><label>Last spring frost</label>
+      <input type="date" id="frostSpring" value="${yr}-${state.meta.frostSpring}"></div>
+    <div class="fe-field"><label>First fall frost</label>
+      <input type="date" id="frostFall" value="${yr}-${state.meta.frostFall}"></div>
+    <button class="btn btn-sm" id="frostSave">Update calendar</button>
+    <span class="fe-hint">Set these to your local frost dates and the whole chart shifts to match.</span>
+  </div>`;
+
+  // calendar rows
+  const rows = PLANTING_GUIDE.map(g=>{
+    const bars = g.bands.map(b=>{
+      const [s,e]=bandRange(b,lsf,fff);
+      if(e<=s) return "";
+      const left=(s/12*100).toFixed(2), width=((e-s)/12*100).toFixed(2);
+      return `<div class="cal-bar ${b.p}" style="left:${left}%;width:${width}%" title="${PHASE_LABEL[b.p]}"></div>`;
+    }).join("");
+    return `<div class="cal-row">
+      <div class="cal-label">${esc(g.crop)}<span class="h">${esc(g.hint)}</span></div>
+      <div class="cal-track">${bars}<div class="cal-today" style="left:${(todayFrac/12*100).toFixed(2)}%"></div></div>
+    </div>`;
+  }).join("");
+
+  const ruler = months.map((m,i)=>`<div class="m ${i===thisMonth?"now":""}">${m}</div>`).join("");
+
+  // personal overlay: the user's own logged crops, planted -> harvest
+  const hasDates = c => c.plantedFrom||c.plantedTo||c.planted||c.harvestFrom||c.harvest||Number(c.dtm)>0&&(c.plantedFrom||c.transplantFrom);
+  const myCrops = state.crops.filter(c=> cropPlantRange(c).from || cropHarvest(c).from );
+  myCrops.sort((a,b)=> (parseDate(cropPlantRange(a).from||cropHarvest(a).from)||0)-(parseDate(cropPlantRange(b).from||cropHarvest(b).from)||0));
+  let personalBody;
+  if(myCrops.length){
+    personalBody = myCrops.map(c=>{
+      const pos = f => (f/12*100).toFixed(2);
+      const pr=cropPlantRange(c), tr=cropTransplantRange(c), h=cropHarvest(c);
+      const indoors = c.start==="Start indoors";
+      const fp = pr.from?clampFrac(parseDate(pr.from)):null;
+      const ft = (indoors && tr.from)?clampFrac(parseDate(tr.from)):null;
+      const fh = h.from?clampFrac(parseDate(h.from)):null;
+      const fhEnd = h.to?clampFrac(parseDate(h.to)):null;
+      const sCol = statusBarColor(cropStatus(c));
+      let bars="";
+      if(ft!=null && fp!=null && ft>fp){
+        bars += `<div class="cal-pbar" style="left:${pos(fp)}%;width:${pos(ft-fp)}%;background:var(--ochre)" title="indoors"></div>`;
+      }
+      const outStart = (ft!=null)?ft:fp;
+      if(outStart!=null && fh!=null && fh>outStart){
+        bars += `<div class="cal-pbar" style="left:${pos(outStart)}%;width:${pos(fh-outStart)}%;background:${sCol}" title="growing"></div>`;
+      }
+      // harvest window (range) as a faint band
+      if(fh!=null && fhEnd!=null && fhEnd>fh){
+        bars += `<div class="cal-pbar" style="left:${pos(fh)}%;width:${pos(fhEnd-fh)}%;background:var(--barn);opacity:.32" title="harvest window"></div>`;
+      }
+      const startFrac = fp!=null?fp:fh;
+      if(startFrac!=null) bars += `<div class="cal-dot" style="left:${pos(startFrac)}%;background:${methodColor(c.start)}" title="${esc(indoors?"sown indoors":(c.start&&c.start!=="—"?c.start:"planted"))}"></div>`;
+      if(ft!=null) bars += `<div class="cal-tick" style="left:${pos(ft)}%" title="transplanted outdoors"></div>`;
+      if(fh!=null) bars += `<div class="cal-dot harvest-dot" style="left:${pos(fh)}%" title="estimated harvest"></div>`;
+      // succession plantings: repeat planting (and its harvest) every N days until first fall frost
+      if(c.succession==="Yes" && Number(c.successionDays)>0 && startFrac!=null){
+        const off = Number(c.successionDays)/365*12;
+        const dtmFrac = Number(c.dtm)>0 ? Number(c.dtm)/365*12 : (fh!=null?(fh-startFrac):0);
+        for(let k=1, guard=0; guard<60; k++, guard++){
+          const ps = startFrac + off*k;
+          if(ps>fff || ps>12) break;
+          bars += `<div class="cal-dot succ-dot" style="left:${pos(ps)}%" title="succession planting #${k+1}"></div>`;
+          const hs = ps + dtmFrac;
+          if(dtmFrac>0 && hs<=12.05) bars += `<div class="cal-dot succ-hdot" style="left:${pos(Math.min(hs,12))}%" title="succession harvest #${k+1}"></div>`;
+        }
+      }
+      bars += `<div class="cal-today" style="left:${pos(todayFrac)}%"></div>`;
+      const sub=[c.variety,(c.start&&c.start!=="—"?c.start:""),(Number(c.dtm)>0?c.dtm+"d":""),(c.succession==="Yes"&&Number(c.successionDays)>0?"↻ every "+c.successionDays+"d":"")].filter(Boolean).join(" · ");
+      return `<div class="cal-row">
+        <div class="cal-label">${esc(c.name)}${sub?`<span class="h">${esc(sub)}</span>`:""}</div>
+        <div class="cal-track">${bars}</div>
+      </div>`;
+    }).join("");
+  } else {
+    personalBody = `<div class="panel-empty" style="padding:24px 16px">No dated crops yet. Add a <b>planting window</b> and <b>days to maturity</b> over in
+      <button class="btn btn-sm" data-nav="crops" style="margin-left:4px">Garden</button> and your plantings will plot here.</div>`;
+  }
+
+  const ruler2 = months.map((m,i)=>`<div class="m ${i===thisMonth?"now":""}">${m}</div>`).join("");
+
+  $("#content").innerHTML = `
+    ${editor}
+    <div class="panel" style="margin-bottom:18px">
+      <div class="panel-head"><div class="panel-title"><span class="g">❁</span>In the garden this ${esc(monthName)}</div></div>
+      <div class="panel-body" style="padding:14px 16px">
+        ${anyThisMonth ? line("indoor")+line("out")+line("harvest")
+          : `<div style="color:var(--ink-faint);font-size:13.5px">Quiet month on the planting front — a good time for planning, soil prep, and tool maintenance.</div>`}
+      </div>
+    </div>
+
+    <h3 class="cal-section">Your plantings this year</h3>
+    <div class="cal-personal-legend">
+      <span class="key"><span class="pdot" style="background:var(--ochre)"></span>started indoors</span>
+      <span class="key"><span class="pdot" style="background:var(--good)"></span>started outdoors</span>
+      <span class="key"><span class="ptick"></span>transplanted out</span>
+      <span class="key"><span class="pdiamond"></span>expected harvest</span>
+      <span class="key">bar = time in the ground</span>
+    </div>
+    <div class="cal-wrap" style="margin-bottom:30px">
+      <div class="cal-months"><div class="corner">Your crops</div><div class="cal-ruler">${ruler}</div></div>
+      <div class="cal-body">${personalBody}</div>
+    </div>
+
+    <h3 class="cal-section">Planting guide</h3>
+    <div class="cal-legend">
+      <span class="key"><span class="cal-swatch sw-indoor"></span>Start indoors</span>
+      <span class="key"><span class="cal-swatch sw-out"></span>Sow / transplant outside</span>
+      <span class="key"><span class="cal-swatch sw-harvest"></span>Harvest</span>
+      <span class="key" style="margin-left:auto"><span class="cal-swatch" style="width:3px;background:var(--barn)"></span>today</span>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal-months"><div class="corner">Crop</div><div class="cal-ruler">${ruler2}</div></div>
+      <div class="cal-body">${rows}</div>
+    </div>
+    <p style="color:var(--ink-faint);font-size:12px;margin-top:14px;max-width:640px">
+      The guide is a general reference for a temperate climate, timed to your frost dates above. Local conditions, microclimates, and specific varieties vary — treat it as a starting point, not gospel.
+    </p>`;
+
+  const fs=$("#frostSave");
+  if(fs) fs.addEventListener("click",()=>{
+    const sp=$("#frostSpring").value, fa=$("#frostFall").value;
+    if(sp) state.meta.frostSpring=sp.slice(5);
+    if(fa) state.meta.frostFall=fa.slice(5);
+    save(); renderPlanting(); toast("Frost dates updated");
+  });
+}
+
+/* ---------- Render dispatch ---------- */
+function rerender(){
+  buildNav();
+  if(view==="dashboard") renderDashboard();
+  else if(view==="planting") renderPlanting();
+  else if(view==="completed") renderCompleted();
+  else renderCollection(view);
+}
+function go(v){ view=v; closeMobileNav(); rerender(); window.scrollTo({top:0,behavior:"auto"}); }
+
+/* ---------- Mobile nav ---------- */
+function openMobileNav(){ $("#sidebar").classList.add("open"); $("#scrim").classList.add("show"); }
+function closeMobileNav(){ $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("show"); }
+
+/* ---------- Events ---------- */
+document.addEventListener("click",(e)=>{
+  const t=e.target.closest("[data-nav],[data-add],[data-edit],[data-del],[data-toggle],[data-quick],[data-sample],[data-filtersel],[data-mpadd],[data-mpdel],[data-togarden],[data-restock],[data-pick],[data-by],[data-uncomplete],[data-brandsave]");
+  if(!t) return;
+  if(t.dataset.nav){ go(t.dataset.nav); }
+  else if(t.dataset.by!=null){ byChoose(t.dataset.by); }
+  else if(t.hasAttribute("data-brandsave")){ const inp=$("#brandInput"); setBrandTitle(inp?inp.value:""); }
+  else if(t.dataset.uncomplete){ const [id,ds]=t.dataset.uncomplete.split(":"); applyUncomplete(id, ds); }
+  else if(t.dataset.add){ if(t.dataset.add==="crops") openPlantPicker(); else openForm(t.dataset.add); }
+  else if(t.dataset.quick){ if(t.dataset.quick==="crops") openPlantPicker(); else openForm(t.dataset.quick); }
+  else if(t.dataset.pick){ handlePick(t.dataset.pick); }
+  else if(t.dataset.sample){ loadSample(); }
+  else if(t.dataset.togarden){ addPlantToGarden(t.dataset.togarden); }
+  else if(t.dataset.restock){ openRestock(t.dataset.restock); }
+  else if(t.dataset.edit){ const [k,id]=t.dataset.edit.split(":"); openForm(k, state[k].find(x=>x.id===id)); }
+  else if(t.dataset.del){ const [k,id]=t.dataset.del.split(":"); delRecord(k,id); }
+  else if(t.dataset.toggle){ toggleTask(t.dataset.toggle, t.dataset.date); }
+  else if(t.dataset.mpadd){ state.meta.marketPrices=state.meta.marketPrices||[]; state.meta.marketPrices.push({item:"",price:"",unit:""}); save(); suppressSearchFocus=true; renderCollection("harvest"); suppressSearchFocus=false;
+    const inp=document.querySelector('[data-mp="'+(state.meta.marketPrices.length-1)+':item"]'); if(inp) inp.focus(); }
+  else if(t.dataset.mpdel){ const i=Number(t.dataset.mpdel); state.meta.marketPrices.splice(i,1); recomputeHarvestSavings(); save(); suppressSearchFocus=true; renderCollection("harvest"); suppressSearchFocus=false; toast("Price removed"); }
+});
+document.addEventListener("input",(e)=>{
+  if(e.target.dataset && e.target.dataset.search!=null){
+    const k=e.target.dataset.search; filters[k]=filters[k]||{}; filters[k].q=e.target.value; renderCollection(k);
+  }
+  if(e.target.dataset && e.target.dataset.mp!=null){
+    const [i,field]=e.target.dataset.mp.split(":");
+    if(state.meta.marketPrices[i]) state.meta.marketPrices[i][field]=e.target.value; // live update; saved on blur
+  }
+  if(editing && e.target.closest && e.target.closest("#modalBody")) updateComputed();
+  if(e.target.closest && e.target.closest("#restockBody")) updateRestockPreview();
+});
+document.addEventListener("change",(e)=>{
+  if(e.target.dataset && e.target.dataset.showdone!=null){
+    filters.tasks=filters.tasks||{}; filters.tasks.showDone=e.target.checked; renderCollection("tasks"); return;
+  }
+  if(e.target.dataset && e.target.dataset.filtersel){
+    const k=e.target.dataset.filtersel; filters[k]=filters[k]||{}; filters[k].sel=e.target.value; renderCollection(k);
+  }
+  if(e.target.dataset && e.target.dataset.mp!=null){
+    const [i,field]=e.target.dataset.mp.split(":");
+    if(state.meta.marketPrices[i]) state.meta.marketPrices[i][field]=e.target.value;
+    recomputeHarvestSavings(); save();
+    const mpKey=e.target.dataset.mp;
+    suppressSearchFocus=true; renderCollection("harvest"); suppressSearchFocus=false;
+    const again=document.querySelector('[data-mp="'+mpKey+'"]'); if(again) again.focus();
+    toast("Prices updated");
+    return;
+  }
+  if(editing && e.target.dataset && e.target.dataset.plantref!=null){
+    const src=state.plants.find(p=>p.id===e.target.value);
+    if(src){
+      syncFormData();
+      formData.name = formData.name || src.name || "";
+      formData.variety = src.variety||"";
+      formData.startDatesFrom = src.startDatesFrom||""; formData.startDatesTo = src.startDatesTo||"";
+      formData.transplantDatesFrom = src.transplantDatesFrom||""; formData.transplantDatesTo = src.transplantDatesTo||"";
+      formData.dtm = src.dtm||"";
+      formData.start = "Purchase";
+      renderFormBody(SCHEMAS.plants);
+      toast("Copied details from "+(src.name||"plant"));
+    }
+    return;
+  }
+  if(editing && e.target.dataset && e.target.dataset.md!=null && e.target.closest && e.target.closest("#modalBody")) updateComputed();
+  if(editing && e.target.dataset && e.target.dataset.f!=null){
+    const fdef0=SCHEMAS[editing.key].fields.find(f=>f.k===e.target.dataset.f);
+    if(fdef0 && fdef0.addable && e.target.value==="__add__"){
+      const k=e.target.dataset.f;
+      const prev=formData[k];
+      syncFormData(); // capture other fields (sets formData[k]="__add__")
+      const v=(window.prompt("New "+fdef0.label.toLowerCase()+":")||"").trim();
+      if(v){
+        state.meta[fdef0.addable]=state.meta[fdef0.addable]||[];
+        const existing=(typeof fdef0.options==="function"?fdef0.options():fdef0.options).map(String);
+        if(!existing.includes(v)) state.meta[fdef0.addable].push(v);
+        save(); formData[k]=v; toast("Added “"+v+"”");
+      } else {
+        const first=(typeof fdef0.options==="function"?fdef0.options():fdef0.options)[0];
+        formData[k]=(prev && prev!=="__add__")?prev:first;
+      }
+      renderFormBody(SCHEMAS[editing.key]);
+      return;
+    }
+  }
+  if(editing && e.target.dataset && e.target.dataset.f!=null){
+    const base=e.target.dataset.f.replace(/(From|To)$/,"");
+    const fdef=SCHEMAS[editing.key].fields.find(f=>f.k===base);
+    if(fdef && fdef.rerenderOnChange){
+      syncFormData(); renderFormBody(SCHEMAS[editing.key]);
+      const again=document.querySelector('#modalBody [data-f="'+e.target.dataset.f+'"]');
+      if(again) again.focus();
+      return;
+    }
+    if(e.target.closest && e.target.closest("#modalBody")) updateComputed();
+  }
+});
+$("#modalSave").addEventListener("click",saveForm);
+$("#modalCancel").addEventListener("click",closeModal);
+$("#modalClose").addEventListener("click",closeModal);
+$("#modalBack").addEventListener("click",(e)=>{ if(e.target===$("#modalBack")) closeModal(); });
+$("#restockSave").addEventListener("click",saveRestock);
+$("#restockCancel").addEventListener("click",closeRestock);
+$("#restockClose").addEventListener("click",closeRestock);
+$("#restockBack").addEventListener("click",(e)=>{ if(e.target===$("#restockBack")) closeRestock(); });
+$("#pickerClose").addEventListener("click",closePicker);
+$("#pickerBack").addEventListener("click",(e)=>{ if(e.target===$("#pickerBack")) closePicker(); });
+$("#byClose").addEventListener("click",closeByPicker);
+$("#byBack").addEventListener("click",(e)=>{ if(e.target===$("#byBack")) closeByPicker(); });
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="Escape"){ closeModal(); closeRestock(); closePicker(); closeByPicker(); closeMobileNav(); }
+  if(e.key==="Enter" && $("#modalBack").classList.contains("open") && e.target.tagName!=="TEXTAREA"){ saveForm(); }
+  if(e.key==="Enter" && $("#restockBack").classList.contains("open")){ saveRestock(); }
+  if(e.key==="Enter" && e.target.id==="brandInput"){ setBrandTitle(e.target.value); e.target.blur(); }
+});
+$("#btnBackup").addEventListener("click",backup);
+$("#btnRestore").addEventListener("click",()=>$("#restoreInput").click());
+$("#restoreInput").addEventListener("change",(e)=>{ if(e.target.files[0]) restore(e.target.files[0]); e.target.value=""; });
+$("#btnSample").addEventListener("click",loadSample);
+$("#btnClear").addEventListener("click",clearAll);
+$("#menuToggle").addEventListener("click",openMobileNav);
+$("#scrim").addEventListener("click",closeMobileNav);
+
+/* ---------- Boot ---------- */
+$("#brandDate").textContent = new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}).replace(/,/g,"")+" · "+new Date().getFullYear();
+applyBrand();
+probeStorage();
+rerender();
+</script>
+</body>
+</html>
