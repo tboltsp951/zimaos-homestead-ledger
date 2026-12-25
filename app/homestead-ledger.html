@@ -648,6 +648,8 @@ if(!state.meta.frostSpring) state.meta.frostSpring = "05-15";
 if(!state.meta.frostFall) state.meta.frostFall = "10-05";
 if(!Array.isArray(state.meta.marketPrices)) state.meta.marketPrices = defaultMarketPrices();
 if(!Array.isArray(state.meta.animalTypes)) state.meta.animalTypes = [];
+if(!Array.isArray(state.meta.animalTypes)) state.meta.animalTypes = [];
+if(!Array.isArray(state.meta.categories)) state.meta.categories = ["Eggs","Produce","Savings","Honey","Feed","Livestock","Supplies","Hardware"];
 if(!Array.isArray(state.plants)) state.plants = [];
 if(!Array.isArray(state.family)) state.family = [];
 if(!Array.isArray(state.choreLog)) state.choreLog = [];
@@ -977,6 +979,21 @@ function animalTypeOptions(){
   const base=TYPES.filter(t=>t!=="Other");
   return [...base, ...custom.filter(c=>!base.includes(c)), "Other"];
 }
+function financeCategoryOptions(){
+  const custom=(state.meta.categories||[]).filter(Boolean);
+  const base=["Eggs","Produce","Savings","Honey","Feed","Livestock","Supplies","Hardware"];
+  return [...base,...custom.filter(c=>!base.includes(c)),"Other"];
+}
+function financeCategoryOptions(){
+  const isInc=(this&&this===financeCategoryOptions)?true:false; // not used, kept for pattern consistency
+  const incCat=(state.meta.incomeCategories||[]).filter(Boolean);
+  const expCat=(state.meta.expenseCategories||[]).filter(Boolean);
+  const baseInc=["Eggs","Produce","Savings","Honey"];
+  const baseExp=["Feed","Livestock","Supplies","Hardware","Other"];
+  const optsInc=[...baseInc,...incCat.filter(c=>!baseInc.includes(c)),"Other"];
+  const optsExp=[...baseExp,...expCat.filter(c=>!baseExp.includes(c)),"Other"];
+  return {inc:optsInc,exp:optsExp};
+}
 const SCHEMAS = {
   animals:{
     nav:"Animals", glyph:"⬡", title:"Animal", singular:"animal",
@@ -1069,7 +1086,7 @@ const SCHEMAS = {
     fields:[
       {k:"date",label:"Date",type:"date",def:"today"},
       {k:"type",label:"Type",type:"select",options:["Expense","Income"],def:"Expense"},
-      {k:"category",label:"Category",type:"text",ph:"Feed, Eggs, Seeds, Sales…"},
+      {k:"category",label:"Category",type:"select",options:()=>financeCategoryOptions(),addable:"categories",required:true},
       {k:"description",label:"Description",type:"text"},
       {k:"items",label:"Itemized list (optional)",type:"lineitems"},
       {k:"itemsTotal",label:"Itemized total",type:"computed",compute:f=>lineItemsTotal(f.items)>0?fmtMoney(lineItemsTotal(f.items)):"No items listed"},
