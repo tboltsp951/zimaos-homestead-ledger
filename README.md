@@ -7,11 +7,14 @@ preserves, supplies, task boards, journal — and gains one new thing:
 living only in the browser's localStorage.
 
 The Ledger now has an **Income / expenses** breakdown with an itemized list of
-every entry, grouped by category with subtotals (on both the Ledger page and
-the Today dashboard). Each entry can optionally carry its own **line items**
-(item, quantity, unit price); when itemized, the entry's amount is calculated
-from those items automatically. Entries synced from animals, supplies, plants,
-and harvest savings continue to work as single-total entries.
+every entry, grouped by category with subtotals, plus This month / This year /
+All time toggles. The **Today** dashboard keeps it simple: just all-time income,
+expenses, and net totals plus summed totals per category (e.g. all Eggs or
+Savings entries added together), with no itemized entries — click a category to
+open its entries in the Ledger. Each entry can optionally carry its own
+**line items** (item, quantity, unit price); when itemized, the entry's amount
+is calculated from those items automatically. Entries synced from animals,
+supplies, plants, and harvest savings continue to work as single-total entries.
 
 ## How it works
 

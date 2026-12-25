@@ -319,6 +319,13 @@ tr:hover .row-actions{opacity:1;}
 .fin-item-name{flex:1;min-width:0;}
 .fin-item-price{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);white-space:nowrap;}
 .fin-item-sum{font-family:var(--font-mono);font-size:11.5px;color:var(--ink);min-width:62px;text-align:right;white-space:nowrap;}
+.fin-cat{display:flex;align-items:baseline;gap:9px;padding:10px 16px;border-top:1px solid var(--rule-soft);cursor:pointer;}
+.fin-cat:first-child{border-top:none;}
+.fin-cat:hover{background:var(--card-2);}
+.fin-cat-name{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--ink);}
+.fin-cat-sum{font-family:var(--font-mono);font-size:13px;font-weight:600;}
+.fin-cat-sum.in{color:var(--good);} .fin-cat-sum.out{color:var(--barn);}
+.fin-cat-note{padding:8px 16px 10px;font-size:11.5px;color:var(--ink-faint);}
 
 /* ---------- Line-item editor in the ledger form ---------- */
 .li-editor{border:1px solid var(--rule);border-radius:8px;background:var(--card-2);padding:11px;}
@@ -1203,6 +1210,20 @@ function financeTotals(rows){
   rows.forEach(f=>{ const a=Number(f.amount)||0; if(f.type==="Income") inc+=a; else exp+=a; });
   return {inc,exp,net:inc-exp};
 }
+function financeCategoryTotals(rows){
+  const groups={Income:new Map(),Expense:new Map()};
+  rows.forEach(f=>{
+    const bucket=(f.type==="Income")?groups.Income:groups.Expense;
+    const cat=(f.category||"").trim() || "Uncategorized";
+    const g=bucket.get(cat)||{cat,sum:0,n:0};
+    g.sum+=Number(f.amount)||0; g.n++;
+    bucket.set(cat,g);
+  });
+  return {
+    Income:[...groups.Income.values()].sort((a,b)=>b.sum-a.sum),
+    Expense:[...groups.Expense.values()].sort((a,b)=>b.sum-a.sum)
+  };
+}
 function harvestReady(){
   const now=new Date();
   return state.crops.filter(c=>{
@@ -1331,20 +1352,36 @@ function renderFinanceBreakdown(period){
     <div class="fin-cols">${renderFinanceSide(rows,"Income",false)}${renderFinanceSide(rows,"Expense",false)}</div>
     <div class="section-gap"></div>`;
 }
+function renderFinanceCatCol(groups, isInc){
+  const total=groups.reduce((s,g)=>s+g.sum,0);
+  const title=isInc?"Income":"Expenses";
+  const body=groups.length ? groups.map(g=>
+    `<div class="fin-cat" data-fincat="${isInc?"Income":"Expense"}:${esc(g.cat)}" title="View ${esc(g.cat)} entries in the Ledger">
+      <span class="fin-cat-name">${esc(g.cat)}</span>
+      <span class="fin-group-n mono">${g.n}</span>
+      <span class="fin-cat-sum ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(g.sum)}</span>
+    </div>`).join("")
+    : `<div class="panel-empty">No ${title.toLowerCase()} logged yet.</div>`;
+  return `<div class="fin-col">
+    <div class="fin-col-head"><div class="fin-col-title"><span class="chip ${isInc?"active":"barn"}">${title}</span></div>
+      <span class="fin-col-total ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(total)}</span></div>
+    <div class="panel-body" style="padding:0">${body}</div></div>`;
+}
 function renderFinanceDashboardPanel(){
-  const rows=financeInPeriod("month");
+  const rows=financeInPeriod("all");
   const {inc,exp,net}=financeTotals(rows);
-  const incN=rows.filter(f=>f.type==="Income").length, expN=rows.length-incN;
+  const byCat=financeCategoryTotals(rows);
   return `<div class="panel">
-      <div class="panel-head"><div class="panel-title"><span class="g">$</span>Income &amp; expenses · this month</div>
+      <div class="panel-head"><div class="panel-title"><span class="g">$</span>Income &amp; expenses · all-time totals</div>
         <button class="btn btn-sm" data-nav="finance">Open ledger</button></div>
       <div class="fin-mini">
-        <span>Income <b class="in">+${fmtMoney(inc)}</b> · ${incN}</span>
-        <span>Expenses <b class="out">−${fmtMoney(exp)}</b> · ${expN}</span>
+        <span>Income <b class="in">+${fmtMoney(inc)}</b></span>
+        <span>Expenses <b class="out">−${fmtMoney(exp)}</b></span>
         <span>Net <b>${net<0?"−":""}${fmtMoney(Math.abs(net))}</b></span>
       </div>
       <div style="padding:14px 16px 18px">
-        <div class="fin-cols">${renderFinanceSide(rows,"Income",true)}${renderFinanceSide(rows,"Expense",true)}</div>
+        <div class="fin-cols">${renderFinanceCatCol(byCat.Income,true)}${renderFinanceCatCol(byCat.Expense,false)}</div>
+        <div class="fin-cat-note">Totals add up every ledger entry in each category. Click a category to view its entries in the Ledger.</div>
       </div>
     </div><div class="section-gap"></div>`;
 }
@@ -2466,9 +2503,14 @@ function closeMobileNav(){ $("#sidebar").classList.remove("open"); $("#scrim").c
 
 /* ---------- Events ---------- */
 document.addEventListener("click",(e)=>{
-  const t=e.target.closest("[data-nav],[data-add],[data-edit],[data-del],[data-toggle],[data-quick],[data-sample],[data-filtersel],[data-mpadd],[data-mpdel],[data-togarden],[data-restock],[data-pick],[data-by],[data-uncomplete],[data-brandsave],[data-period],[data-liadd],[data-lidel],[data-liuse]");
+  const t=e.target.closest("[data-nav],[data-add],[data-edit],[data-del],[data-toggle],[data-quick],[data-sample],[data-filtersel],[data-mpadd],[data-mpdel],[data-togarden],[data-restock],[data-pick],[data-by],[data-uncomplete],[data-brandsave],[data-period],[data-liadd],[data-lidel],[data-liuse],[data-fincat]");
   if(!t) return;
   if(t.dataset.nav){ go(t.dataset.nav); }
+  else if(t.dataset.fincat){
+    const raw=t.dataset.fincat, sep=raw.indexOf(":"), type=raw.slice(0,sep), cat=raw.slice(sep+1);
+    filters.finance=filters.finance||{}; filters.finance.q=cat; filters.finance.sel=type;
+    go("finance");
+  }
   else if(t.dataset.by!=null){ byChoose(t.dataset.by); }
   else if(t.hasAttribute("data-brandsave")){ const inp=$("#brandInput"); setBrandTitle(inp?inp.value:""); }
   else if(t.dataset.uncomplete){ const [id,ds]=t.dataset.uncomplete.split(":"); applyUncomplete(id, ds); }
