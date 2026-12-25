@@ -277,6 +277,63 @@ tr:hover .row-actions{opacity:1;}
 .computed-val{padding:10px 12px;border:1px dashed var(--rule);border-radius:7px;background:var(--card-2);
   color:var(--ink);font-family:var(--font-mono);font-size:12.5px;line-height:1.4;}
 
+/* ---------- Income / expense itemized breakdown ---------- */
+.fin-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px;}
+.fin-stat{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.fin-stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--rule);}
+.fin-stat.s-in::before{background:var(--good);}
+.fin-stat.s-out::before{background:var(--barn);}
+.fin-stat.s-net::before{background:var(--ochre);}
+.fin-stat .k{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-faint);}
+.fin-stat .v{font-family:var(--font-mono);font-weight:600;font-size:25px;line-height:1.15;margin-top:6px;letter-spacing:-.02em;}
+.fin-stat .v.in{color:var(--good);} .fin-stat .v.out{color:var(--barn);}
+.fin-stat .v.net-pos{color:var(--good);} .fin-stat .v.net-neg{color:var(--barn);}
+.fin-stat .sub{font-size:11.5px;color:var(--ink-faint);margin-top:3px;}
+.fin-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start;}
+.fin-col{background:var(--card);border:1px solid var(--rule);border-radius:9px;overflow:hidden;}
+.fin-mini{display:flex;gap:18px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--rule-soft);
+  font-size:12.5px;color:var(--ink-soft);}
+.fin-mini b{font-family:var(--font-mono);font-weight:600;}
+.fin-mini b.in{color:var(--good);} .fin-mini b.out{color:var(--barn);}
+.fin-period{display:inline-flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:var(--card);}
+.fin-period button{border:none;background:transparent;color:var(--ink-soft);font-size:12px;font-weight:600;padding:6px 11px;}
+.fin-period button+button{border-left:1px solid var(--rule);}
+.fin-period button.active{background:var(--ink);color:var(--card);}
+.fin-col-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--rule);}
+.fin-col-title{font-family:var(--font-display);font-weight:600;font-size:15.5px;}
+.fin-col-total{font-family:var(--font-mono);font-weight:600;font-size:14px;}
+.fin-col-total.in{color:var(--good);} .fin-col-total.out{color:var(--barn);}
+.fin-group+.fin-group{border-top:1px solid var(--rule);}
+.fin-group-head{display:flex;align-items:center;gap:9px;padding:9px 16px;background:var(--card-2);}
+.fin-group-name{font-size:12.5px;font-weight:600;color:var(--ink);flex:1;min-width:0;}
+.fin-group-n{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);}
+.fin-group-sum{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--ink-soft);}
+.fin-entry{padding:9px 16px;border-top:1px solid var(--rule-soft);cursor:pointer;}
+.fin-entry:first-child{border-top:none;}
+.fin-entry:hover{background:var(--card-2);}
+.fin-entry-top{display:flex;align-items:baseline;gap:12px;}
+.fin-entry-main{flex:1;min-width:0;font-size:13.5px;}
+.fin-entry-sub{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);margin-top:2px;}
+.fin-items{margin:7px 0 0 12px;padding:5px 0 2px 12px;border-left:2px solid var(--rule);display:flex;flex-direction:column;gap:3px;}
+.fin-item{display:flex;align-items:baseline;gap:10px;font-size:12px;color:var(--ink-soft);}
+.fin-item-name{flex:1;min-width:0;}
+.fin-item-price{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);white-space:nowrap;}
+.fin-item-sum{font-family:var(--font-mono);font-size:11.5px;color:var(--ink);min-width:62px;text-align:right;white-space:nowrap;}
+
+/* ---------- Line-item editor in the ledger form ---------- */
+.li-editor{border:1px solid var(--rule);border-radius:8px;background:var(--card-2);padding:11px;}
+.li-head{display:grid;grid-template-columns:1fr 78px 96px 78px 28px;gap:7px;margin-bottom:6px;}
+.li-head span{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);}
+.li-row{display:grid;grid-template-columns:1fr 78px 96px 78px 28px;gap:7px;align-items:center;margin-bottom:6px;}
+.li-row input{width:100%;padding:7px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font-size:13px;}
+.li-row input:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);}
+.li-row .li-num{font-family:var(--font-mono);text-align:right;}
+.li-row .li-sum{font-family:var(--font-mono);font-size:12px;text-align:right;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.li-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--rule);}
+.li-total{font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--ink);}
+.li-hint{font-size:11.5px;color:var(--ink-faint);margin-top:6px;}
+.li-empty{font-size:12px;color:var(--ink-faint);padding:4px 0 2px;}
+
 /* toast */
 .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
   background:var(--ink);color:var(--card);font-size:13.5px;font-weight:500;padding:11px 18px;border-radius:9px;
@@ -410,10 +467,16 @@ tr:hover .row-actions{opacity:1;}
   .cal-label .h{display:none;}
   .gm-key{min-width:0;}
   .gm-line{flex-direction:column;gap:3px;}
+  .fin-cols{grid-template-columns:1fr;}
+  .fin-summary{grid-template-columns:1fr 1fr;}
+  .fin-stat.s-net{grid-column:1 / -1;}
 }
 @media (max-width:480px){
   .tally-grid{grid-template-columns:1fr 1fr;gap:10px;}
   .tally-num{font-size:32px;}
+  .li-head,.li-row{grid-template-columns:1fr 56px 72px 58px 24px;gap:4px;}
+  .li-row input{padding:6px 5px;font-size:12px;}
+  .li-row .li-sum{font-size:11px;}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important;}
@@ -584,6 +647,7 @@ if(!Array.isArray(state.choreLog)) state.choreLog = [];
 migrateCrops();
 migratePlants();
 (state.tasks||[]).forEach(t=>{ if(!Array.isArray(t.completions)) t.completions=[]; });
+(state.finance||[]).forEach(normalizeFinanceEntry);
 try{ if(state.crops && state.crops.length) save(); }catch(e){}
 
 /* ---------- Helpers ---------- */
@@ -999,8 +1063,10 @@ const SCHEMAS = {
       {k:"date",label:"Date",type:"date",def:"today"},
       {k:"type",label:"Type",type:"select",options:["Expense","Income"],def:"Expense"},
       {k:"category",label:"Category",type:"text",ph:"Feed, Eggs, Seeds, Sales…"},
-      {k:"amount",label:"Amount",type:"number"},
       {k:"description",label:"Description",type:"text"},
+      {k:"items",label:"Itemized list (optional)",type:"lineitems"},
+      {k:"itemsTotal",label:"Itemized total",type:"computed",compute:f=>lineItemsTotal(f.items)>0?fmtMoney(lineItemsTotal(f.items)):"No items listed"},
+      {k:"amount",label:"Amount",type:"number",ph:"total "+cur()+" (auto-filled from items when itemized)"},
     ]
   },
 };
@@ -1103,6 +1169,40 @@ function allTimePL(){
     if(f.type==="Income") inc+=a; else exp+=a; });
   return {inc,exp,net:inc-exp};
 }
+/* itemized ledger entries */
+function normalizeFinanceEntry(f){
+  if(!f || !Array.isArray(f.items)) return f;
+  f.items = f.items.map(li=>({
+    item:String(li && li.item!=null ? li.item : ""),
+    qty:String(li && li.qty!=null ? li.qty : ""),
+    price:String(li && li.price!=null ? li.price : "")
+  })).filter(li=>li.item.trim() || li.qty.trim() || li.price.trim());
+  return f;
+}
+function lineItemTotal(li){
+  if(!li) return 0;
+  const q = (li.qty==="" || li.qty==null) ? 1 : (Number(li.qty)||0);
+  return q * (Number(li.price)||0);
+}
+function lineItemsTotal(items){
+  return (Array.isArray(items)?items:[]).reduce((s,li)=>s+lineItemTotal(li),0);
+}
+function financeInPeriod(period){
+  const now=new Date(), y=now.getFullYear(), mo=now.getMonth();
+  return (state.finance||[]).filter(f=>{
+    if(period==="month"||period==="year"){
+      const d=parseDate(f.date);
+      if(!d || d.getFullYear()!==y) return false;
+      if(period==="month" && d.getMonth()!==mo) return false;
+    }
+    return true;
+  });
+}
+function financeTotals(rows){
+  let inc=0,exp=0;
+  rows.forEach(f=>{ const a=Number(f.amount)||0; if(f.type==="Income") inc+=a; else exp+=a; });
+  return {inc,exp,net:inc-exp};
+}
 function harvestReady(){
   const now=new Date();
   return state.crops.filter(c=>{
@@ -1166,6 +1266,89 @@ function renderAgenda(groups){
     return head+rows;
   }).join("");
 }
+/* ---------- Render: income / expense itemized breakdown ---------- */
+function renderFinanceEntry(f){
+  const title=(f.description||"").trim() || (f.category||"").trim() || "Ledger entry";
+  const sub=[fmtDate(f.date),(f.category||"").trim()].filter(Boolean).join(" · ");
+  const inc=f.type==="Income";
+  const items=Array.isArray(f.items)?f.items:[];
+  const itemRows=items.length ? `<div class="fin-items">${items.map(li=>{
+    const q=(li.qty===""||li.qty==null)?"1":li.qty;
+    const name=(li.item||"").trim() || "Item";
+    const label=`${esc(q)} × ${esc(name)}${Number(li.price)>0?" @ "+fmtMoney(li.price):""}`;
+    return `<div class="fin-item"><span class="fin-item-name">${label}</span>
+      <span class="fin-item-sum">${fmtMoney(lineItemTotal(li))}</span></div>`;
+  }).join("")}</div>` : "";
+  return `<div class="fin-entry" data-edit="finance:${esc(f.id)}" title="Click to edit">
+    <div class="fin-entry-top"><div class="fin-entry-main">${esc(title)}
+      <div class="fin-entry-sub">${esc(sub)}${items.length?" · "+items.length+" item"+(items.length===1?"":"s"):""}</div></div>
+      <span class="lrow-amt ${inc?"in":"out"}">${inc?"+":"−"}${fmtMoney(f.amount)}</span></div>
+    ${itemRows}</div>`;
+}
+function renderFinanceSide(rows, type, compact){
+  const isInc=type==="Income";
+  const list=rows.filter(f=>(f.type==="Income")===isInc)
+                 .sort((a,b)=>(parseDate(b.date)||0)-(parseDate(a.date)||0));
+  const total=list.reduce((s,f)=>s+(Number(f.amount)||0),0);
+  const title=isInc?"Income":"Expenses";
+  const groups={};
+  list.forEach(f=>{ const cat=(f.category||"").trim() || "Uncategorized"; (groups[cat]=groups[cat]||[]).push(f); });
+  const body=Object.entries(groups).sort((a,b)=>b[1].length-a[1].length).map(([cat,items])=>{
+    const sum=items.reduce((s,f)=>s+(Number(f.amount)||0),0);
+    const shown=compact?items.slice(0,4):items;
+    return `<div class="fin-group">
+      <div class="fin-group-head"><span class="fin-group-name">${esc(cat)}</span>
+        <span class="fin-group-n mono">${items.length}</span>
+        <span class="fin-group-sum">${fmtMoney(sum)}</span></div>
+      ${shown.map(renderFinanceEntry).join("")}
+      ${compact && items.length>shown.length
+        ? `<div class="fin-entry" data-nav="finance" style="color:var(--ink-faint);font-size:12px">+ ${items.length-shown.length} more — open Ledger</div>`:""}
+    </div>`;
+  }).join("");
+  return `<div class="${compact?"fin-col":"panel"}">
+    <div class="fin-col-head"><div class="fin-col-title"><span class="chip ${isInc?"active":"barn"}">${title}</span></div>
+      <span class="fin-col-total ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(total)}</span></div>
+    <div class="panel-body" style="padding:0">${
+      body || `<div class="panel-empty">No ${title.toLowerCase()} logged${compact?" this month":" in this period"}.</div>`
+    }</div></div>`;
+}
+function renderFinanceBreakdown(period){
+  const rows=financeInPeriod(period);
+  const {inc,exp,net}=financeTotals(rows);
+  const incN=rows.filter(f=>f.type==="Income").length, expN=rows.length-incN;
+  const netCls=net>0?"net-pos":(net<0?"net-neg":"");
+  const toggles=[["month","This month"],["year","This year"],["all","All time"]].map(([k,label])=>
+    `<button type="button" data-period="${k}" class="${period===k?"active":""}">${label}</button>`).join("");
+  return `<div class="fin-summary">
+      <div class="fin-stat s-in"><div class="k">Income</div><div class="v in">+${fmtMoney(inc)}</div><div class="sub">${incN} entr${incN===1?"y":"ies"}</div></div>
+      <div class="fin-stat s-out"><div class="k">Expenses</div><div class="v out">−${fmtMoney(exp)}</div><div class="sub">${expN} entr${expN===1?"y":"ies"}</div></div>
+      <div class="fin-stat s-net"><div class="k">Net</div><div class="v ${netCls}">${net<0?"−":""}${fmtMoney(Math.abs(net))}</div><div class="sub">income minus expenses</div></div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+      <div class="panel-title" style="font-size:17px"><span class="g">$</span>Income &amp; expenses — itemized</div>
+      <div class="fin-period">${toggles}</div>
+    </div>
+    <div class="fin-cols">${renderFinanceSide(rows,"Income",false)}${renderFinanceSide(rows,"Expense",false)}</div>
+    <div class="section-gap"></div>`;
+}
+function renderFinanceDashboardPanel(){
+  const rows=financeInPeriod("month");
+  const {inc,exp,net}=financeTotals(rows);
+  const incN=rows.filter(f=>f.type==="Income").length, expN=rows.length-incN;
+  return `<div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="g">$</span>Income &amp; expenses · this month</div>
+        <button class="btn btn-sm" data-nav="finance">Open ledger</button></div>
+      <div class="fin-mini">
+        <span>Income <b class="in">+${fmtMoney(inc)}</b> · ${incN}</span>
+        <span>Expenses <b class="out">−${fmtMoney(exp)}</b> · ${expN}</span>
+        <span>Net <b>${net<0?"−":""}${fmtMoney(Math.abs(net))}</b></span>
+      </div>
+      <div style="padding:14px 16px 18px">
+        <div class="fin-cols">${renderFinanceSide(rows,"Income",true)}${renderFinanceSide(rows,"Expense",true)}</div>
+      </div>
+    </div><div class="section-gap"></div>`;
+}
+
 function renderDashboard(){
   $("#pageTitle").textContent="Today";
   $("#pageSub").textContent = almanacDate();
@@ -1233,6 +1416,9 @@ function renderDashboard(){
       <div class="bstat"><div class="v">${state.finance.length}</div><div class="k">ledger entries</div></div>
     </div>
   </div>`;
+
+  // income / expense itemized summary (this month)
+  html += renderFinanceDashboardPanel();
 
   // chores — week-ahead agenda (full width)
   html += `<div class="panel">
@@ -1340,7 +1526,7 @@ const COLUMNS = {
     {h:"Date",r:f=>fmtDate(f.date),num:true},
     {h:"Type",r:f=>f.type==="Income"?`<span class="chip active">Income</span>`:`<span class="chip barn">Expense</span>`},
     {h:"Category",r:f=>esc(f.category||"—")},
-    {h:"Description",r:f=>esc(f.description||"")},
+    {h:"Description",r:f=>esc(f.description||"")+(Array.isArray(f.items)&&f.items.length?`<div class="cell-sub">${f.items.length} item${f.items.length===1?"":"s"}: ${esc(f.items.map(li=>(li.item||"Item").trim()||"Item").join(", "))}</div>`:"")},
     {h:"Amount",r:f=>`<span class="lrow-amt ${f.type==="Income"?"in":"out"}">${f.type==="Income"?"+":"−"}${fmtMoney(f.amount).replace(cur(),cur())}</span>`,num:true},
   ],
   family:[
@@ -1405,7 +1591,10 @@ function applyFilter(key, rows){
 function renderCollection(key){
   const sc=SCHEMAS[key];
   $("#pageTitle").textContent=sc.nav;
-  $("#topActions").innerHTML=`<button class="btn btn-primary" data-add="${key}"><span class="g">+</span> Add ${esc(sc.singular)}</button>`;
+  $("#topActions").innerHTML = key==="finance"
+    ? `<button class="btn" data-add="finance" data-type="Income"><span class="g">+</span> Add income</button>
+       <button class="btn btn-primary" data-add="finance" data-type="Expense"><span class="g">+</span> Add expense</button>`
+    : `<button class="btn btn-primary" data-add="${key}"><span class="g">+</span> Add ${esc(sc.singular)}</button>`;
 
   // sort sensibly
   let rows = state[key].slice();
@@ -1454,9 +1643,11 @@ function renderCollection(key){
       </div></td></tr>`;
   }).join("");
 
+  const finPeriod=(filters.finance&&filters.finance.period)||"all";
   $("#content").innerHTML = `
     ${key==="harvest"?marketPricePanel():""}
     ${key==="family"?homesteadNamePanel():""}
+    ${key==="finance"?renderFinanceBreakdown(finPeriod):""}
     <div class="toolbar">
       <div class="search"><span class="mag">⌕</span>
         <input type="text" placeholder="Search ${esc(sc.nav.toLowerCase())}…" data-search="${key}" value="${esc((filters[key]&&filters[key].q)||"")}">
@@ -1508,11 +1699,11 @@ function emptyBlock(key){
 /* ---------- Modal form ---------- */
 let editing = null; // {key, id}
 let formData = {};  // working copy of the record being edited
-function openForm(key, record){
+function openForm(key, record, preset){
   const sc=SCHEMAS[key];
   editing = {key, id: record?record.id:null};
   $("#modalTitle").textContent = (record?"Edit ":"Add ")+sc.title.toLowerCase();
-  formData = Object.assign({}, record||{});
+  formData = Object.assign({}, preset||{}, record||{});
   renderFormBody(sc);
   $("#modalBack").classList.add("open");
   const first=$("#modalBody input,#modalBody select,#modalBody textarea");
@@ -1521,6 +1712,7 @@ function openForm(key, record){
 function renderFormBody(sc){
   const r=formData;
   $("#modalBody").innerHTML = sc.fields.filter(f=>!f.showIf || f.showIf(r)).map(f=>fieldHtml(f,r)).join("");
+  if($("#liRows")){ renderLineItems(); captureLineItems(); }
 }
 function syncFormData(){
   document.querySelectorAll("#modalBody [data-f]").forEach(el=>{ formData[el.dataset.f]=el.value; });
@@ -1529,6 +1721,44 @@ function syncFormData(){
     const [key,part]=el.dataset.md.split(":"); (md[key]=md[key]||{})[part]=el.value;
   });
   Object.keys(md).forEach(key=>{ const m=md[key].m, d=md[key].d; formData[key]=(m&&d)?(m+"-"+d):""; });
+  if($("#liRows")) captureLineItems();
+}
+/* itemized line items inside the ledger form */
+function lineItemRowHtml(li,i){
+  const sum=lineItemTotal(li);
+  return `<div class="li-row" data-lirow="${i}">
+    <input data-li="${i}:item" type="text" value="${esc(li.item||"")}" placeholder="Item or description" aria-label="Item name">
+    <input data-li="${i}:qty" type="number" step="any" min="0" class="li-num" value="${esc(li.qty||"")}" placeholder="1" aria-label="Quantity">
+    <input data-li="${i}:price" type="number" step="any" min="0" class="li-num" value="${esc(li.price||"")}" placeholder="0.00" aria-label="Unit price">
+    <span class="li-sum" data-lisum="${i}">${sum?fmtMoney(sum):"—"}</span>
+    <button type="button" class="icon-btn del" data-lidel="${i}" aria-label="Remove item">✕</button>
+  </div>`;
+}
+function renderLineItems(){
+  const list=Array.isArray(formData.items)?formData.items:[];
+  const box=$("#liRows"); if(!box) return;
+  box.innerHTML = list.length ? list.map(lineItemRowHtml).join("")
+    : `<div class="li-empty">No line items yet — leave it blank to log a single total, or add items to itemize this entry.</div>`;
+  const tot=$("#liTotal"); if(tot) tot.textContent="Items total: "+fmtMoney(lineItemsTotal(list));
+}
+function captureLineItems(){
+  const rows=Array.isArray(formData.items)?formData.items.slice():[];
+  document.querySelectorAll("#modalBody [data-li]").forEach(el=>{
+    const [i,part]=el.dataset.li.split(":");
+    if(!rows[Number(i)]) rows[Number(i)]={item:"",qty:"",price:""};
+    rows[Number(i)][part]=el.value;
+  });
+  formData.items=rows;
+  document.querySelectorAll("#modalBody [data-lisum]").forEach(el=>{
+    const li=rows[Number(el.dataset.lisum)];
+    const sum=li?lineItemTotal(li):0;
+    el.textContent=sum?fmtMoney(sum):"—";
+  });
+  const tot=$("#liTotal"); if(tot) tot.textContent="Items total: "+fmtMoney(lineItemsTotal(formData.items));
+  const hint=$("#liAutoHint");
+  if(hint) hint.textContent=formData.items.length
+    ? "Saving will set the amount to "+fmtMoney(lineItemsTotal(formData.items))+" (the sum of these items)."
+    : "Add items to break this entry down; the amount will be set to their total.";
 }
 function mdInputs(key, val){
   const [mm,dd] = String(val||"").split("-");
@@ -1565,6 +1795,19 @@ function fieldHtml(f,r){
     return `<div class="field"><label>${esc(f.label)}</label>
       <div class="computed-val" data-computed="${f.k}">${esc(txt)}</div></div>`;
   }
+  if(f.type==="lineitems"){
+    return `<div class="field"><label>${esc(f.label)}</label>
+      <div class="li-editor" id="liEditor">
+        <div class="li-head"><span>Item</span><span>Qty</span><span>Price (${esc(cur())})</span><span>Total</span><span></span></div>
+        <div id="liRows"></div>
+        <div class="li-foot">
+          <button type="button" class="btn btn-sm" data-liadd="1"><span class="g">+</span> Add item</button>
+          <span class="li-total" id="liTotal">Items total: ${fmtMoney(0)}</span>
+          <button type="button" class="btn btn-sm" data-liuse="1">Use as amount</button>
+        </div>
+        <div class="li-hint" id="liAutoHint"></div>
+      </div></div>`;
+  }
   let val = r[f.k];
   if(val==null){ val = f.def==="today"?todayStr():(f.def!=null?f.def:""); }
   const id="f_"+f.k;
@@ -1589,7 +1832,7 @@ function saveForm(){
   const obj = id ? Object.assign({}, state[key].find(x=>x.id===id)) : {id:uid()};
   let firstRequired=null;
   for(const f of sc.fields){
-    if(f.type==="computed" || f.type==="plantref") continue;
+    if(f.type==="computed" || f.type==="plantref" || f.type==="lineitems") continue;
     if(f.type==="daterange"){
       const a=$('#modalBody [data-f="'+f.k+'From"]');
       const b=$('#modalBody [data-f="'+f.k+'To"]');
@@ -1611,6 +1854,16 @@ function saveForm(){
     obj[f.k]=v;
   }
   if(firstRequired){ firstRequired.focus(); firstRequired.style.borderColor="var(--barn)"; return; }
+  if(key==="finance"){
+    captureLineItems();
+    const items=(formData.items||[]).map(li=>({
+      item:String(li.item||"").trim(),
+      qty:String(li.qty==null?"":li.qty).trim(),
+      price:String(li.price==null?"":li.price).trim()
+    })).filter(li=>li.item || li.qty || li.price);
+    obj.items=items;
+    if(items.length) obj.amount=lineItemsTotal(items).toFixed(2);
+  }
   if(key==="crops"){ const h=cropHarvest(obj); obj.harvestFrom=h.from||""; obj.harvestTo=h.to||""; }
   if(key==="plants"){ const h=plantHarvestMD(obj); obj.harvestDatesFrom=h.from; obj.harvestDatesTo=h.to; delete obj.copyFrom; }
   let extra="";
@@ -1845,6 +2098,7 @@ function restore(file){
       if(!data || typeof data!=="object" || !("animals" in data)) throw new Error("bad");
       if(!confirm("Replace everything currently in this ledger with the contents of this backup?")) return;
       ["animals","crops","inventory","tasks","harvest","finance"].forEach(k=>{ data[k]=Array.isArray(data[k])?data[k]:[]; });
+      data.finance.forEach(normalizeFinanceEntry);
       if(!data.meta) data.meta={created:Date.now(),currency:"$"};
       state=data; save(); rerender(); toast("Backup restored");
     }catch(e){ alert("That doesn't look like a Homestead Ledger backup file."); }
@@ -1906,8 +2160,12 @@ function loadSample(){
     {date:d(-3),item:"Green beans",qty:2,unit:"lb"},
   ]);
   add("finance",[
-    {date:d(-8),type:"Income",category:"Eggs",amount:"24.00",description:"Egg sales — farmstand"},
-    {date:d(-2),type:"Income",category:"Produce",amount:"40.00",description:"Beans & tomatoes at market"},
+    {date:d(-8),type:"Income",category:"Eggs",amount:"24.00",description:"Egg sales — farmstand",
+      items:[{item:"Dozen eggs",qty:"4",price:"6.00"}]},
+    {date:d(-2),type:"Income",category:"Produce",amount:"40.00",description:"Beans & tomatoes at market",
+      items:[{item:"Green beans",qty:"8",price:"2.50"},{item:"San Marzano tomatoes",qty:"8",price:"2.50"}]},
+    {date:d(-9),type:"Expense",category:"Hardware",amount:"14.00",description:"Canning supplies",
+      items:[{item:"Mason jars (case)",qty:"2",price:"5.00"},{item:"Replacement lids",qty:"1",price:"4.00"}]},
   ]);
   add("family",[
     {name:"Sam",role:"Adult"},
@@ -2192,10 +2450,13 @@ function renderPlanting(){
 /* ---------- Render dispatch ---------- */
 function rerender(){
   buildNav();
-  if(view==="dashboard") renderDashboard();
-  else if(view==="planting") renderPlanting();
-  else if(view==="completed") renderCompleted();
-  else renderCollection(view);
+  suppressSearchFocus=true; // don't jump past the breakdown when opening a page
+  try{
+    if(view==="dashboard") renderDashboard();
+    else if(view==="planting") renderPlanting();
+    else if(view==="completed") renderCompleted();
+    else renderCollection(view);
+  } finally { suppressSearchFocus=false; }
 }
 function go(v){ view=v; closeMobileNav(); rerender(); window.scrollTo({top:0,behavior:"auto"}); }
 
@@ -2205,13 +2466,18 @@ function closeMobileNav(){ $("#sidebar").classList.remove("open"); $("#scrim").c
 
 /* ---------- Events ---------- */
 document.addEventListener("click",(e)=>{
-  const t=e.target.closest("[data-nav],[data-add],[data-edit],[data-del],[data-toggle],[data-quick],[data-sample],[data-filtersel],[data-mpadd],[data-mpdel],[data-togarden],[data-restock],[data-pick],[data-by],[data-uncomplete],[data-brandsave]");
+  const t=e.target.closest("[data-nav],[data-add],[data-edit],[data-del],[data-toggle],[data-quick],[data-sample],[data-filtersel],[data-mpadd],[data-mpdel],[data-togarden],[data-restock],[data-pick],[data-by],[data-uncomplete],[data-brandsave],[data-period],[data-liadd],[data-lidel],[data-liuse]");
   if(!t) return;
   if(t.dataset.nav){ go(t.dataset.nav); }
   else if(t.dataset.by!=null){ byChoose(t.dataset.by); }
   else if(t.hasAttribute("data-brandsave")){ const inp=$("#brandInput"); setBrandTitle(inp?inp.value:""); }
   else if(t.dataset.uncomplete){ const [id,ds]=t.dataset.uncomplete.split(":"); applyUncomplete(id, ds); }
-  else if(t.dataset.add){ if(t.dataset.add==="crops") openPlantPicker(); else openForm(t.dataset.add); }
+  else if(t.dataset.period){ filters.finance=filters.finance||{}; filters.finance.period=t.dataset.period; suppressSearchFocus=true; renderCollection("finance"); suppressSearchFocus=false; }
+  else if(t.dataset.liadd){ captureLineItems(); (formData.items=formData.items||[]).push({item:"",qty:"",price:""}); renderLineItems(); captureLineItems(); updateComputed();
+    const inp=document.querySelector('[data-li="'+(formData.items.length-1)+':item"]'); if(inp) inp.focus(); }
+  else if(t.dataset.lidel!=null){ captureLineItems(); if(Array.isArray(formData.items)) formData.items.splice(Number(t.dataset.lidel),1); renderLineItems(); captureLineItems(); updateComputed(); }
+  else if(t.dataset.liuse){ captureLineItems(); const amt=$('#modalBody [data-f="amount"]'); if(amt) amt.value=lineItemsTotal(formData.items).toFixed(2); updateComputed(); }
+  else if(t.dataset.add){ if(t.dataset.add==="crops") openPlantPicker(); else openForm(t.dataset.add, null, t.dataset.type?{type:t.dataset.type}:null); }
   else if(t.dataset.quick){ if(t.dataset.quick==="crops") openPlantPicker(); else openForm(t.dataset.quick); }
   else if(t.dataset.pick){ handlePick(t.dataset.pick); }
   else if(t.dataset.sample){ loadSample(); }
@@ -2314,7 +2580,7 @@ $("#byClose").addEventListener("click",closeByPicker);
 $("#byBack").addEventListener("click",(e)=>{ if(e.target===$("#byBack")) closeByPicker(); });
 document.addEventListener("keydown",(e)=>{
   if(e.key==="Escape"){ closeModal(); closeRestock(); closePicker(); closeByPicker(); closeMobileNav(); }
-  if(e.key==="Enter" && $("#modalBack").classList.contains("open") && e.target.tagName!=="TEXTAREA"){ saveForm(); }
+  if(e.key==="Enter" && $("#modalBack").classList.contains("open") && e.target.tagName!=="TEXTAREA" && !e.target.closest("#liEditor")){ saveForm(); }
   if(e.key==="Enter" && $("#restockBack").classList.contains("open")){ saveRestock(); }
   if(e.key==="Enter" && e.target.id==="brandInput"){ setBrandTitle(e.target.value); e.target.blur(); }
 });

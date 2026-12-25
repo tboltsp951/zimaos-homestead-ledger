@@ -6,6 +6,13 @@ preserves, supplies, task boards, journal — and gains one new thing:
 **data is saved to your NAS disk** via a tiny storage bridge, instead of
 living only in the browser's localStorage.
 
+The Ledger now has an **Income / expenses** breakdown with an itemized list of
+every entry, grouped by category with subtotals (on both the Ledger page and
+the Today dashboard). Each entry can optionally carry its own **line items**
+(item, quantity, unit price); when itemized, the entry's amount is calculated
+from those items automatically. Entries synced from animals, supplies, plants,
+and harvest savings continue to work as single-total entries.
+
 ## How it works
 
 - `app/server.js` is a dependency-free Node HTTP server.
