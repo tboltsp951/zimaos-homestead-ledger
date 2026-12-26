@@ -2,7 +2,7 @@
 
 Turns the single-file `homestead-ledger.html` into a self-hosted ZimaOS app.
 The page keeps all of its behavior — crops, plots, harvests, stores &
-preserves, supplies, task boards, journal — and gains one new thing:
+preserves, supplies, task boards, journal, and equipment — and gains one new thing:
 **data is saved to your NAS disk** via a tiny storage bridge, instead of
 living only in the browser's localStorage.
 
