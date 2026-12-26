@@ -498,7 +498,7 @@ tr:hover .row-actions{opacity:1;}
 
 <div class="mobile-head">
   <div class="brand-mark" id="brandMarkMobile">Homestead <span class="amp">&amp;</span> Ledger</div>
-  <button class="menu-toggle" id="menuToggle">Ã¢ËœÂ° Menu</button>
+  <button class="menu-toggle" id="menuToggle">☰ Menu</button>
 </div>
 <div class="scrim" id="scrim"></div>
 
@@ -506,14 +506,14 @@ tr:hover .row-actions{opacity:1;}
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark" id="brandMark">Homestead <span class="amp">&amp;</span> Ledger</div>
-      <div class="brand-sub" id="brandDate">Ã¢â‚¬â€� Ã‚Â· Ã¢â‚¬â€� Ã‚Â· Ã¢â‚¬â€�</div>
+      <div class="brand-sub" id="brandDate">— · — · —</div>
     </div>
     <nav class="nav" id="nav"></nav>
     <div class="sidebar-foot">
-      <button class="foot-btn" id="btnSample"><span class="nav-glyph">Ã¢Å“Â¿</span> Load example data</button>
-      <button class="foot-btn" id="btnBackup"><span class="nav-glyph">Ã¢â€ â€œ</span> Back up to file</button>
-      <button class="foot-btn" id="btnRestore"><span class="nav-glyph">Ã¢â€ â€˜</span> Restore from file</button>
-      <button class="foot-btn" id="btnClear"><span class="nav-glyph">Ã¢Å’Â«</span> Clear all data</button>
+      <button class="foot-btn" id="btnSample"><span class="nav-glyph">✿</span> Load example data</button>
+      <button class="foot-btn" id="btnBackup"><span class="nav-glyph">↓</span> Back up to file</button>
+      <button class="foot-btn" id="btnRestore"><span class="nav-glyph">↑</span> Restore from file</button>
+      <button class="foot-btn" id="btnClear"><span class="nav-glyph">⌫</span> Clear all data</button>
       <input type="file" id="restoreInput" accept="application/json,.json" style="display:none" />
     </div>
   </aside>
@@ -534,7 +534,7 @@ tr:hover .row-actions{opacity:1;}
   <div class="modal" role="dialog" aria-modal="true">
     <div class="modal-head">
       <h2 id="modalTitle">Add</h2>
-      <button class="btn-ghost" id="modalClose" aria-label="Close">Ã¢Å“â€¢</button>
+      <button class="btn-ghost" id="modalClose" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" id="modalBody"></div>
     <div class="modal-foot">
@@ -548,7 +548,7 @@ tr:hover .row-actions{opacity:1;}
   <div class="modal" role="dialog" aria-modal="true" style="max-width:420px">
     <div class="modal-head">
       <h2 id="byTitle">Who did it?</h2>
-      <button class="btn-ghost" id="byClose" aria-label="Close">Ã¢Å“â€¢</button>
+      <button class="btn-ghost" id="byClose" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" id="byBody"></div>
   </div>
@@ -558,7 +558,7 @@ tr:hover .row-actions{opacity:1;}
   <div class="modal" role="dialog" aria-modal="true" style="max-width:520px">
     <div class="modal-head">
       <h2>Add to the garden</h2>
-      <button class="btn-ghost" id="pickerClose" aria-label="Close">Ã¢Å“â€¢</button>
+      <button class="btn-ghost" id="pickerClose" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" id="pickerBody"></div>
   </div>
@@ -568,7 +568,7 @@ tr:hover .row-actions{opacity:1;}
   <div class="modal" role="dialog" aria-modal="true" style="max-width:440px">
     <div class="modal-head">
       <h2 id="restockTitle">Log a restock</h2>
-      <button class="btn-ghost" id="restockClose" aria-label="Close">Ã¢Å“â€¢</button>
+      <button class="btn-ghost" id="restockClose" aria-label="Close">✕</button>
     </div>
     <div class="modal-body" id="restockBody"></div>
     <div class="modal-foot">
@@ -583,7 +583,7 @@ tr:hover .row-actions{opacity:1;}
 <script>
 "use strict";
 /* =================================================================
-   Homestead Ledger Ã¢â‚¬â€� single-file local homestead tracker
+   Homestead Ledger — single-file local homestead tracker
    Data lives in your browser's local storage on this computer,
    plus you can back up / restore a real .json file any time.
 ================================================================= */
@@ -648,8 +648,8 @@ if(!state.meta.frostSpring) state.meta.frostSpring = "05-15";
 if(!state.meta.frostFall) state.meta.frostFall = "10-05";
 if(!Array.isArray(state.meta.marketPrices)) state.meta.marketPrices = defaultMarketPrices();
 if(!Array.isArray(state.meta.animalTypes)) state.meta.animalTypes = [];
-if(!Array.isArray(state.equipment)) state.equipment = [];
 if(!Array.isArray(state.meta.animalTypes)) state.meta.animalTypes = [];
+if(!Array.isArray(state.equipment)) state.equipment = [];
 if(!Array.isArray(state.meta.categories)) state.meta.categories = ["Eggs","Produce","Savings","Honey","Feed","Livestock","Supplies","Hardware"];
 if(!Array.isArray(state.plants)) state.plants = [];
 if(!Array.isArray(state.family)) state.family = [];
@@ -671,11 +671,11 @@ function parseDate(s){ if(!s) return null; const d=new Date(s+"T00:00:00"); retu
 function startOfDay(d){ const x=new Date(d); x.setHours(0,0,0,0); return x; }
 function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
 function fmtDate(s){
-  const d=parseDate(s); if(!d) return "Ã¢â‚¬â€�";
+  const d=parseDate(s); if(!d) return "—";
   return d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 }
 function fmtDateShort(s){
-  const d=parseDate(s); if(!d) return "Ã¢â‚¬â€�";
+  const d=parseDate(s); if(!d) return "—";
   return d.toLocaleDateString(undefined,{month:"short",day:"numeric"});
 }
 function fmtMoney(n){
@@ -691,16 +691,16 @@ function almanacDate(){
 }
 function isoAddDays(s,n){ const d=parseDate(s); if(!d) return null; d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
 function fmtRange(a,b){
-  if(!a && !b) return "Ã¢â‚¬â€�";
+  if(!a && !b) return "—";
   if(!a) return fmtDate(b);
   if(!b || b===a) return fmtDate(a);
-  return fmtDateShort(a)+" Ã¢â‚¬â€œ "+fmtDate(b);
+  return fmtDateShort(a)+" – "+fmtDate(b);
 }
 function fmtRangeShort(a,b){
-  if(!a && !b) return "Ã¢â‚¬â€�";
+  if(!a && !b) return "—";
   if(!a) return fmtDateShort(b);
   if(!b || b===a) return fmtDateShort(a);
-  return fmtDateShort(a)+" Ã¢â‚¬â€œ "+fmtDateShort(b);
+  return fmtDateShort(a)+" – "+fmtDateShort(b);
 }
 // planting window
 function cropPlantRange(c){ return {from:c.plantedFrom||c.plantedTo||c.planted||null, to:c.plantedTo||c.plantedFrom||c.planted||null}; }
@@ -744,7 +744,7 @@ function harvestPreviewText(c){
   if(h.from||h.to){
     if(dtm>0){
       const useT=c.start==="Start indoors" && (c.transplantFrom||c.transplantTo);
-      return "Ã¢â€°Ë† "+fmtRange(h.from,h.to)+"   Ã‚Â·   "+dtm+" days from "+(useT?"transplant":"sowing");
+      return "≈ "+fmtRange(h.from,h.to)+"   ·   "+dtm+" days from "+(useT?"transplant":"sowing");
     }
     return fmtRange(h.from,h.to);
   }
@@ -773,8 +773,8 @@ function fmtMD(md){
 }
 function fmtMDRange(from,to){
   const a=fmtMD(from), b=fmtMD(to);
-  if(!a) return "Ã¢â‚¬â€�";
-  return (!b||a===b) ? a : a+" Ã¢â‚¬â€œ "+b;
+  if(!a) return "—";
+  return (!b||a===b) ? a : a+" – "+b;
 }
 function mdAddDays(md, days){
   if(!isMD(md)) return "";
@@ -794,13 +794,13 @@ function harvestMDText(p){
   if(!isMD(p.startDatesFrom) || !d) return "Set start dates and days till maturity to estimate harvest.";
   const h=plantHarvestMD(p);
   if(!h.from) return "Set start dates and days till maturity to estimate harvest.";
-  return "Ã¢â€°Ë† "+fmtMDRange(h.from,h.to)+"   Ã‚Â·   "+d+" days from start";
+  return "≈ "+fmtMDRange(h.from,h.to)+"   ·   "+d+" days from start";
 }
 function mdToThisYear(md){ return isMD(md) ? (new Date().getFullYear()+"-"+md) : ""; }
 function libStartToCropStart(s){
   return s==="Start inside" ? "Start indoors"
        : s==="Direct sow"   ? "Direct sow outdoors"
-       : s==="Purchase"     ? "Transplant outdoors" : "Ã¢â‚¬â€�";
+       : s==="Purchase"     ? "Transplant outdoors" : "—";
 }
 function migratePlants(){
   (state.plants||[]).forEach(p=>{
@@ -845,8 +845,8 @@ function harvestValue(h){
 }
 function savingsPreviewText(h){
   const v=harvestValue(h);
-  if(v>0) return "Ã¢â€°Ë† "+fmtMoney(v)+"   Ã‚Â·   logged to the ledger as Savings income";
-  if(h.item && findMarketPrice(h.item)) return "Units don't match the price for \""+esc(h.item)+"\" Ã¢â‚¬â€� check the unit.";
+  if(v>0) return "≈ "+fmtMoney(v)+"   ·   logged to the ledger as Savings income";
+  if(h.item && findMarketPrice(h.item)) return "Units don't match the price for \""+esc(h.item)+"\" — check the unit.";
   if(h.item) return "No market price set for \""+esc(h.item)+"\". Add one in the price table to value it.";
   return "Set a market price for this item to value it as savings.";
 }
@@ -874,7 +874,7 @@ function syncHarvestLedger(h){
 function syncPlantLedger(p){
   const want = p.start==="Purchase" && Number(p.price)>0;
   const amount = Number(p.price)||0;
-  const desc = "Bought "+(p.name||"plant")+(p.variety?" ("+p.variety+")":"")+" Ã¢â‚¬â€� plant";
+  const desc = "Bought "+(p.name||"plant")+(p.variety?" ("+p.variety+")":"")+" — plant";
   if(p.plantLedgerId){
     const idx=state.finance.findIndex(f=>f.id===p.plantLedgerId);
     if(want){
@@ -899,19 +899,19 @@ function addPlantToGarden(plantId){
   state.crops.push(crop); save();
   go("crops");
   openForm("crops", crop);
-  toast("Added Ã¢â‚¬Å“"+(p.name||"plant")+"Ã¢â‚¬ï¿½ Ã¢â‚¬â€� dates pre-filled from your library");
+  toast("Added “"+(p.name||"plant")+"” — dates pre-filled from your library");
 }
 function openPlantPicker(){
   const plants=state.plants||[];
   const rows = plants.map(p=>`
     <div class="pick-row">
       <div class="pick-info"><span class="cell-name">${esc(p.name)}</span>${p.variety?` <span class="pick-var">${esc(p.variety)}</span>`:""}
-        <div class="pick-sub">${[p.start&&p.start!=="Ã¢â‚¬â€�"?esc(p.start):"", p.dtm?esc(p.dtm)+"d to maturity":"", p.bed?esc(p.bed):""].filter(Boolean).join(" Ã‚Â· ")||"Ã¢â‚¬â€�"}</div></div>
+        <div class="pick-sub">${[p.start&&p.start!=="—"?esc(p.start):"", p.dtm?esc(p.dtm)+"d to maturity":"", p.bed?esc(p.bed):""].filter(Boolean).join(" · ")||"—"}</div></div>
       <button class="btn btn-sm" data-pick="${p.id}">Add to Garden</button>
     </div>`).join("");
   $("#pickerBody").innerHTML = `
-    ${plants.length ? `<p class="vp-intro">Pick a plant from your library to plant this season Ã¢â‚¬â€� its details come pre-filled.</p><div class="pick-list">${rows}</div>`
-      : `<p class="vp-intro">Your plant library is empty. Build it once and you can plant from it each season Ã¢â‚¬â€� or add a one-off crop below.</p>`}
+    ${plants.length ? `<p class="vp-intro">Pick a plant from your library to plant this season — its details come pre-filled.</p><div class="pick-list">${rows}</div>`
+      : `<p class="vp-intro">Your plant library is empty. Build it once and you can plant from it each season — or add a one-off crop below.</p>`}
     <div class="pick-foot">
       <button class="btn btn-sm" data-pick="__newlib__"><span class="g">+</span> New plant in library</button>
       <button class="btn btn-sm" data-pick="__blank__"><span class="g">+</span> One-off crop</button>
@@ -935,32 +935,32 @@ function applyBrand(){
 function setBrandTitle(v){
   state.meta.title=(v||"").trim();
   save(); applyBrand();
-  toast(state.meta.title?"Name updated Ã¢Å“â€œ":"Name reset to default");
+  toast(state.meta.title?"Name updated ✓":"Name reset to default");
 }
 function homesteadNamePanel(){
   const v=(state.meta.title||"");
-  return `<div class="panel"><div class="panel-head"><div class="panel-title"><span class="g">Ã¢Å“Å½</span>Homestead name</div></div>
+  return `<div class="panel"><div class="panel-head"><div class="panel-title"><span class="g">✎</span>Homestead name</div></div>
     <div class="panel-body" style="padding:14px 16px">
       <div class="range-row"><input id="brandInput" data-brandinput type="text" value="${esc(v)}" placeholder="Homestead & Ledger" maxlength="42" style="flex:1">
         <button class="btn btn-sm" data-brandsave>Save</button></div>
-      <div class="mp-foot" style="border:none;padding:9px 0 0">Shows at the top of the sidebar. Leave blank to use the default Ã¢â‚¬Å“Homestead &amp; LedgerÃ¢â‚¬ï¿½.</div>
+      <div class="mp-foot" style="border:none;padding:9px 0 0">Shows at the top of the sidebar. Leave blank to use the default “Homestead &amp; Ledger”.</div>
     </div></div><div class="section-gap"></div>`;
 }
 function marketPricePanel(){
   const prices=state.meta.marketPrices||[];
   const rows = prices.map((p,i)=>`
     <tr>
-      <td><input class="mp-in" data-mp="${i}:item" value="${esc(p.item||"")}" placeholder="Eggs, TomatoesÃ¢â‚¬Â¦"></td>
+      <td><input class="mp-in" data-mp="${i}:item" value="${esc(p.item||"")}" placeholder="Eggs, Tomatoes…"></td>
       <td class="num"><input class="mp-in mono" data-mp="${i}:price" type="number" step="any" value="${esc(p.price!=null?p.price:"")}" placeholder="0.00"></td>
-      <td><input class="mp-in" data-mp="${i}:unit" value="${esc(p.unit||"")}" placeholder="lb, dozen, count, galÃ¢â‚¬Â¦"></td>
-      <td style="width:34px"><button class="icon-btn del" data-mpdel="${i}" aria-label="Remove">Ã¢Å“â€¢</button></td>
+      <td><input class="mp-in" data-mp="${i}:unit" value="${esc(p.unit||"")}" placeholder="lb, dozen, count, gal…"></td>
+      <td style="width:34px"><button class="icon-btn del" data-mpdel="${i}" aria-label="Remove">✕</button></td>
     </tr>`).join("");
   return `<div class="panel mp-panel">
     <div class="panel-head"><div class="panel-title"><span class="g">$</span>Market price reference</div>
       <button class="btn btn-sm" data-mpadd="1"><span class="g">+</span> Add item</button></div>
     <div class="mp-wrap">
       <table class="mp-table"><thead><tr><th>Item</th><th>Price (${esc(cur())})</th><th>Per unit</th><th></th></tr></thead>
-      <tbody>${rows || `<tr><td colspan="4" class="panel-empty" style="padding:18px">No prices yet Ã¢â‚¬â€� add one to value your harvest.</td></tr>`}</tbody></table>
+      <tbody>${rows || `<tr><td colspan="4" class="panel-empty" style="padding:18px">No prices yet — add one to value your harvest.</td></tr>`}</tbody></table>
     </div>
     <div class="mp-foot">Each harvest you log is valued at these prices and added to the ledger as <b>Savings</b> income. Units convert automatically (count/dozen, oz/lb/kg/g, fl&nbsp;oz/cup/pt/qt/gal/L/ml).</div>
   </div><div class="section-gap"></div>`;
@@ -968,7 +968,7 @@ function marketPricePanel(){
 
 let toastTimer;
 function toast(msg){
-  const t=$("#toast"); t.innerHTML='<span class="g">Ã¢Å“â€œ</span>'+esc(msg);
+  const t=$("#toast"); t.innerHTML='<span class="g">✓</span>'+esc(msg);
   t.classList.add("show"); clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove("show"),2200);
 }
@@ -985,28 +985,38 @@ function financeCategoryOptions(){
   const base=["Eggs","Produce","Savings","Honey","Feed","Livestock","Supplies","Hardware"];
   return [...base,...custom.filter(c=>!base.includes(c)),"Other"];
 }
+function financeCategoryOptions(){
+  const isInc=(this&&this===financeCategoryOptions)?true:false; // not used, kept for pattern consistency
+  const incCat=(state.meta.incomeCategories||[]).filter(Boolean);
+  const expCat=(state.meta.expenseCategories||[]).filter(Boolean);
+  const baseInc=["Eggs","Produce","Savings","Honey"];
+  const baseExp=["Feed","Livestock","Supplies","Hardware","Other"];
+  const optsInc=[...baseInc,...incCat.filter(c=>!baseInc.includes(c)),"Other"];
+  const optsExp=[...baseExp,...expCat.filter(c=>!baseExp.includes(c)),"Other"];
+  return {inc:optsInc,exp:optsExp};
+}
 const SCHEMAS = {
   animals:{
-    nav:"Animals", glyph:"Ã¢Â¬Â¡", title:"Animal", singular:"animal",
+    nav:"Animals", glyph:"⬡", title:"Animal", singular:"animal",
     fields:[
       {k:"name",label:"Name / tag",type:"text",required:true},
       {k:"type",label:"Type",type:"select",options:()=>animalTypeOptions(),addable:"animalTypes",required:true},
       {k:"breed",label:"Breed",type:"text"},
-      {k:"sex",label:"Sex",type:"select",options:["Ã¢â‚¬â€�","Female","Male"]},
+      {k:"sex",label:"Sex",type:"select",options:["—","Female","Male"]},
       {k:"birthdate",label:"Born / acquired",type:"date"},
-      {k:"acquired",label:"How acquired",type:"select",options:["Ã¢â‚¬â€�","Purchased","Bred / born here","Hatched","Hunted","Gift","Trade","Other"],def:"Ã¢â‚¬â€�",rerenderOnChange:true},
+      {k:"acquired",label:"How acquired",type:"select",options:["—","Purchased","Bred / born here","Hatched","Hunted","Gift","Trade","Other"],def:"—",rerenderOnChange:true},
       {k:"price",label:"Purchase price",type:"number",ph:"e.g. 25.00",showIf:r=>r.acquired==="Purchased"},
       {k:"status",label:"Status",type:"select",options:["Active","Sold","Butchered","Deceased","Gave away"],def:"Active"},
       {k:"notes",label:"Notes",type:"textarea"},
     ]
   },
   crops:{
-    nav:"Garden", glyph:"Ã¢ï¿½â‚¬", title:"Crop", singular:"crop",
+    nav:"Garden", glyph:"❀", title:"Crop", singular:"crop",
     fields:[
       {k:"name",label:"Crop",type:"text",required:true},
       {k:"variety",label:"Variety",type:"text"},
       {k:"bed",label:"Bed / location",type:"text"},
-      {k:"start",label:"Start method",type:"select",options:["Ã¢â‚¬â€�","Start indoors","Direct sow outdoors","Transplant outdoors"],def:"Ã¢â‚¬â€�",rerenderOnChange:true},
+      {k:"start",label:"Start method",type:"select",options:["—","Start indoors","Direct sow outdoors","Transplant outdoors"],def:"—",rerenderOnChange:true},
       {k:"planted",label:"Planted (window)",type:"daterange"},
       {k:"transplant",label:"Transplant outdoors (window)",type:"daterange",showIf:r=>r.start==="Start indoors"},
       {k:"dtm",label:"Days to maturity",type:"number",ph:"e.g. 75"},
@@ -1017,7 +1027,7 @@ const SCHEMAS = {
     ]
   },
   plants:{
-    nav:"Plant library", glyph:"Ã¢ï¿½â€°", title:"Plant", singular:"plant",
+    nav:"Plant library", glyph:"❉", title:"Plant", singular:"plant",
     fields:[
       {k:"name",label:"Plant name",type:"text",required:true},
       {k:"variety",label:"Variety",type:"text"},
@@ -1026,17 +1036,17 @@ const SCHEMAS = {
       {k:"startDates",label:"Start dates",type:"mdrange"},
       {k:"transplantDates",label:"Transplant dates",type:"mdrange",showIf:r=>r.start!=="Direct sow"},
       {k:"dtm",label:"Days till maturity",type:"number",ph:"e.g. 75"},
-      {k:"price",label:"Purchase price",type:"number",ph:"$ total Ã¢â‚¬â€� adds an expense to the ledger",showIf:r=>r.start==="Purchase"},
+      {k:"price",label:"Purchase price",type:"number",ph:"$ total — adds an expense to the ledger",showIf:r=>r.start==="Purchase"},
       {k:"harvestDates",label:"Harvest dates (from start + days)",type:"computed",compute:r=>harvestMDText(r)},
     ]
   },
   inventory:{
-    nav:"Supplies", glyph:"Ã¢â€“Â¦", title:"Supply", singular:"item",
+    nav:"Supplies", glyph:"▦", title:"Supply", singular:"item",
     fields:[
       {k:"item",label:"Item",type:"text",required:true},
       {k:"category",label:"Category",type:"select",options:["Feed","Seed","Tool","Preserved food","Fuel","Bedding","Medical / vet","Hardware","Other"],def:"Feed"},
       {k:"qty",label:"Quantity",type:"number"},
-      {k:"unit",label:"Unit",type:"text",ph:"lb, bales, jarsÃ¢â‚¬Â¦"},
+      {k:"unit",label:"Unit",type:"text",ph:"lb, bales, jars…"},
       {k:"purchased",label:"Date bought",type:"date",def:"today"},
       {k:"cost",label:"Purchase cost",type:"number",ph:"total $ (adds an expense to the ledger)"},
       {k:"low",label:"Low-stock alert at",type:"number",ph:"optional"},
@@ -1044,31 +1054,31 @@ const SCHEMAS = {
     ]
   },
   tasks:{
-    nav:"Chores", glyph:"Ã¢Å“â€œ", title:"Chore", singular:"chore",
+    nav:"Chores", glyph:"✓", title:"Chore", singular:"chore",
     fields:[
       {k:"title",label:"Chore",type:"text",required:true},
-      {k:"category",label:"Area",type:"select",options:["Ã¢â‚¬â€�","Animals","Garden","Maintenance","Harvest","Kitchen","Errand","Other"],def:"Ã¢â‚¬â€�"},
+      {k:"category",label:"Area",type:"select",options:["—","Animals","Garden","Maintenance","Harvest","Kitchen","Errand","Other"],def:"—"},
       {k:"due",label:"Due",type:"date"},
       {k:"recurring",label:"Repeats",type:"select",options:["Never","Daily","Weekly","Monthly"],def:"Never"},
       {k:"notes",label:"Notes",type:"textarea"},
     ]
   },
   harvest:{
-    nav:"Harvest log", glyph:"Ã¢ï¿½â€“", title:"Harvest entry", singular:"entry",
+    nav:"Harvest log", glyph:"❖", title:"Harvest entry", singular:"entry",
     fields:[
       {k:"date",label:"Date",type:"date",def:"today"},
-      {k:"item",label:"What",type:"text",required:true,ph:"Eggs, Tomatoes, MilkÃ¢â‚¬Â¦"},
+      {k:"item",label:"What",type:"text",required:true,ph:"Eggs, Tomatoes, Milk…"},
       {k:"qty",label:"Amount",type:"number"},
-      {k:"unit",label:"Unit",type:"text",ph:"dozen, lb, galÃ¢â‚¬Â¦"},
+      {k:"unit",label:"Unit",type:"text",ph:"dozen, lb, gal…"},
       {k:"savings",label:"Market value (savings)",type:"computed",compute:h=>savingsPreviewText(h)},
       {k:"notes",label:"Notes",type:"textarea"},
     ]
   },
   family:{
-    nav:"Family", glyph:"Ã¢â„¢Â¥", title:"Family member", singular:"member",
+    nav:"Family", glyph:"♥", title:"Family member", singular:"member",
     fields:[
       {k:"name",label:"Name",type:"text",required:true},
-      {k:"role",label:"Role",type:"select",options:["Ã¢â‚¬â€�","Adult","Teen","Child","Helper","Other"],def:"Ã¢â‚¬â€�"},
+      {k:"role",label:"Role",type:"select",options:["—","Adult","Teen","Child","Helper","Other"],def:"—"},
       {k:"notes",label:"Notes",type:"textarea"},
     ]
   },
@@ -1085,7 +1095,7 @@ const SCHEMAS = {
     ]
   },
   equipment:{
-    nav:"Equipment", glyph:"ðŸ›§", title:"Equipment", singular:"item",
+    nav:"Equipment", glyph:"🛧", title:"Equipment", singular:"item",
     fields:[
       {k:"name",label:"Name",type:"text",required:true},
       {k:"category",label:"Category",type:"select",options:["Tool","Vehicle","Furniture","Other"],def:"Tool"},
@@ -1107,14 +1117,14 @@ let suppressSearchFocus = false;
 function buildNav(){
   const nav = $("#nav");
   const items = [
-    {key:"dashboard",label:"Today",glyph:"Ã¢ËœÂ¼"},
+    {key:"dashboard",label:"Today",glyph:"☼"},
     {key:"animals",label:SCHEMAS.animals.nav,glyph:SCHEMAS.animals.glyph},
     {key:"crops",label:SCHEMAS.crops.nav,glyph:SCHEMAS.crops.glyph},
-    {key:"planting",label:"Planting calendar",glyph:"Ã¢ï¿½ï¿½"},
+    {key:"planting",label:"Planting calendar",glyph:"❁"},
     {key:"plants",label:SCHEMAS.plants.nav,glyph:SCHEMAS.plants.glyph},
     {key:"inventory",label:SCHEMAS.inventory.nav,glyph:SCHEMAS.inventory.glyph},
     {key:"tasks",label:SCHEMAS.tasks.nav,glyph:SCHEMAS.tasks.glyph},
-    {key:"completed",label:"Completed",glyph:"Ã¢ï¿½â€™"},
+    {key:"completed",label:"Completed",glyph:"❒"},
     {key:"harvest",label:SCHEMAS.harvest.nav,glyph:SCHEMAS.harvest.glyph},
     {key:"finance",label:SCHEMAS.finance.nav,glyph:SCHEMAS.finance.glyph},
     {key:"equipment",label:SCHEMAS.equipment.nav,glyph:SCHEMAS.equipment.glyph},
@@ -1289,7 +1299,7 @@ function choresAgenda(horizon){
   return groups;
 }
 function renderAgenda(groups){
-  if(!groups.length) return `<div class="panel-empty">${state.tasks.length?"Nothing left to do in the next week Ã¢â‚¬â€� you're all caught up. Ã¢Å“â€œ":"No chores yet. Add one to get started."}</div>`;
+  if(!groups.length) return `<div class="panel-empty">${state.tasks.length?"Nothing left to do in the next week — you're all caught up. ✓":"No chores yet. Add one to get started."}</div>`;
   return groups.map(g=>{
     const head=`<div class="agenda-day"><span class="agenda-label ${g.cls||""}">${esc(g.label)}</span>${g.dateStr?`<span class="agenda-date">${esc(g.dateStr)}</span>`:""}</div>`;
     const rows=g.items.map(it=>{
@@ -1299,9 +1309,9 @@ function renderAgenda(groups){
         if(it.missedCount && it.missedCount>1) pill=`<span class="due-pill over">${it.missedCount} missed</span>`;
         else if(it.date){ const diff=daysBetween(new Date(),parseDate(it.date)); if(diff<0) pill=`<span class="due-pill over">${Math.abs(diff)}d late</span>`; }
       }
-      const sub=[ (t.category&&t.category!=="Ã¢â‚¬â€�")?esc(t.category):"", isRecurring(t)?esc(t.recurring.toLowerCase()):"" ].filter(Boolean).join(" Ã‚Â· ");
+      const sub=[ (t.category&&t.category!=="—")?esc(t.category):"", isRecurring(t)?esc(t.recurring.toLowerCase()):"" ].filter(Boolean).join(" · ");
       return `<div class="lrow ${it.done?"done":""}">
-        <button class="chk" data-toggle="${t.id}" data-date="${it.date}" aria-label="Toggle done">${it.done?"Ã¢Å“â€œ":""}</button>
+        <button class="chk" data-toggle="${t.id}" data-date="${it.date}" aria-label="Toggle done">${it.done?"✓":""}</button>
         <div class="lrow-main">${esc(t.title)}${sub?`<div class="sub">${sub}</div>`:""}</div>${pill}</div>`;
     }).join("");
     return head+rows;
@@ -1310,20 +1320,20 @@ function renderAgenda(groups){
 /* ---------- Render: income / expense itemized breakdown ---------- */
 function renderFinanceEntry(f){
   const title=(f.description||"").trim() || (f.category||"").trim() || "Ledger entry";
-  const sub=[fmtDate(f.date),(f.category||"").trim()].filter(Boolean).join(" Ã‚Â· ");
+  const sub=[fmtDate(f.date),(f.category||"").trim()].filter(Boolean).join(" · ");
   const inc=f.type==="Income";
   const items=Array.isArray(f.items)?f.items:[];
   const itemRows=items.length ? `<div class="fin-items">${items.map(li=>{
     const q=(li.qty===""||li.qty==null)?"1":li.qty;
     const name=(li.item||"").trim() || "Item";
-    const label=`${esc(q)} Ãƒâ€” ${esc(name)}${Number(li.price)>0?" @ "+fmtMoney(li.price):""}`;
+    const label=`${esc(q)} × ${esc(name)}${Number(li.price)>0?" @ "+fmtMoney(li.price):""}`;
     return `<div class="fin-item"><span class="fin-item-name">${label}</span>
       <span class="fin-item-sum">${fmtMoney(lineItemTotal(li))}</span></div>`;
   }).join("")}</div>` : "";
   return `<div class="fin-entry" data-edit="finance:${esc(f.id)}" title="Click to edit">
     <div class="fin-entry-top"><div class="fin-entry-main">${esc(title)}
-      <div class="fin-entry-sub">${esc(sub)}${items.length?" Ã‚Â· "+items.length+" item"+(items.length===1?"":"s"):""}</div></div>
-      <span class="lrow-amt ${inc?"in":"out"}">${inc?"+":"Ã¢Ë†â€™"}${fmtMoney(f.amount)}</span></div>
+      <div class="fin-entry-sub">${esc(sub)}${items.length?" · "+items.length+" item"+(items.length===1?"":"s"):""}</div></div>
+      <span class="lrow-amt ${inc?"in":"out"}">${inc?"+":"−"}${fmtMoney(f.amount)}</span></div>
     ${itemRows}</div>`;
 }
 function renderFinanceSide(rows, type, compact){
@@ -1343,12 +1353,12 @@ function renderFinanceSide(rows, type, compact){
         <span class="fin-group-sum">${fmtMoney(sum)}</span></div>
       ${shown.map(renderFinanceEntry).join("")}
       ${compact && items.length>shown.length
-        ? `<div class="fin-entry" data-nav="finance" style="color:var(--ink-faint);font-size:12px">+ ${items.length-shown.length} more Ã¢â‚¬â€� open Ledger</div>`:""}
+        ? `<div class="fin-entry" data-nav="finance" style="color:var(--ink-faint);font-size:12px">+ ${items.length-shown.length} more — open Ledger</div>`:""}
     </div>`;
   }).join("");
   return `<div class="${compact?"fin-col":"panel"}">
     <div class="fin-col-head"><div class="fin-col-title"><span class="chip ${isInc?"active":"barn"}">${title}</span></div>
-      <span class="fin-col-total ${isInc?"in":"out"}">${isInc?"+":"Ã¢Ë†â€™"}${fmtMoney(total)}</span></div>
+      <span class="fin-col-total ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(total)}</span></div>
     <div class="panel-body" style="padding:0">${
       body || `<div class="panel-empty">No ${title.toLowerCase()} logged${compact?" this month":" in this period"}.</div>`
     }</div></div>`;
@@ -1362,11 +1372,11 @@ function renderFinanceBreakdown(period){
     `<button type="button" data-period="${k}" class="${period===k?"active":""}">${label}</button>`).join("");
   return `<div class="fin-summary">
       <div class="fin-stat s-in"><div class="k">Income</div><div class="v in">+${fmtMoney(inc)}</div><div class="sub">${incN} entr${incN===1?"y":"ies"}</div></div>
-      <div class="fin-stat s-out"><div class="k">Expenses</div><div class="v out">Ã¢Ë†â€™${fmtMoney(exp)}</div><div class="sub">${expN} entr${expN===1?"y":"ies"}</div></div>
-      <div class="fin-stat s-net"><div class="k">Net</div><div class="v ${netCls}">${net<0?"Ã¢Ë†â€™":""}${fmtMoney(Math.abs(net))}</div><div class="sub">income minus expenses</div></div>
+      <div class="fin-stat s-out"><div class="k">Expenses</div><div class="v out">−${fmtMoney(exp)}</div><div class="sub">${expN} entr${expN===1?"y":"ies"}</div></div>
+      <div class="fin-stat s-net"><div class="k">Net</div><div class="v ${netCls}">${net<0?"−":""}${fmtMoney(Math.abs(net))}</div><div class="sub">income minus expenses</div></div>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px">
-      <div class="panel-title" style="font-size:17px"><span class="g">$</span>Income &amp; expenses Ã¢â‚¬â€� itemized</div>
+      <div class="panel-title" style="font-size:17px"><span class="g">$</span>Income &amp; expenses — itemized</div>
       <div class="fin-period">${toggles}</div>
     </div>
     <div class="fin-cols">${renderFinanceSide(rows,"Income",false)}${renderFinanceSide(rows,"Expense",false)}</div>
@@ -1379,12 +1389,12 @@ function renderFinanceCatCol(groups, isInc){
     `<div class="fin-cat" data-fincat="${isInc?"Income":"Expense"}:${esc(g.cat)}" title="View ${esc(g.cat)} entries in the Ledger">
       <span class="fin-cat-name">${esc(g.cat)}</span>
       <span class="fin-group-n mono">${g.n}</span>
-      <span class="fin-cat-sum ${isInc?"in":"out"}">${isInc?"+":"Ã¢Ë†â€™"}${fmtMoney(g.sum)}</span>
+      <span class="fin-cat-sum ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(g.sum)}</span>
     </div>`).join("")
     : `<div class="panel-empty">No ${title.toLowerCase()} logged yet.</div>`;
   return `<div class="fin-col">
     <div class="fin-col-head"><div class="fin-col-title"><span class="chip ${isInc?"active":"barn"}">${title}</span></div>
-      <span class="fin-col-total ${isInc?"in":"out"}">${isInc?"+":"Ã¢Ë†â€™"}${fmtMoney(total)}</span></div>
+      <span class="fin-col-total ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(total)}</span></div>
     <div class="panel-body" style="padding:0">${body}</div></div>`;
 }
 function renderFinanceDashboardPanel(){
@@ -1392,12 +1402,12 @@ function renderFinanceDashboardPanel(){
   const {inc,exp,net}=financeTotals(rows);
   const byCat=financeCategoryTotals(rows);
   return `<div class="panel">
-      <div class="panel-head"><div class="panel-title"><span class="g">$</span>Income &amp; expenses Ã‚Â· all-time totals</div>
+      <div class="panel-head"><div class="panel-title"><span class="g">$</span>Income &amp; expenses · all-time totals</div>
         <button class="btn btn-sm" data-nav="finance">Open ledger</button></div>
       <div class="fin-mini">
         <span>Income <b class="in">+${fmtMoney(inc)}</b></span>
-        <span>Expenses <b class="out">Ã¢Ë†â€™${fmtMoney(exp)}</b></span>
-        <span>Net <b>${net<0?"Ã¢Ë†â€™":""}${fmtMoney(Math.abs(net))}</b></span>
+        <span>Expenses <b class="out">−${fmtMoney(exp)}</b></span>
+        <span>Net <b>${net<0?"−":""}${fmtMoney(Math.abs(net))}</b></span>
       </div>
       <div style="padding:14px 16px 18px">
         <div class="fin-cols">${renderFinanceCatCol(byCat.Income,true)}${renderFinanceCatCol(byCat.Expense,false)}</div>
@@ -1417,11 +1427,11 @@ function renderDashboard(){
   if(totalRecords===0){
     $("#content").innerHTML = `
       <div class="empty">
-        <div class="empty-glyph">Ã¢ËœÂ¼</div>
+        <div class="empty-glyph">☼</div>
         <h3>Welcome to your homestead ledger</h3>
-        <p>Nothing logged yet. Start by adding an animal, a garden bed, or a chore Ã¢â‚¬â€� or load a little example data to see how it all fits together.</p>
+        <p>Nothing logged yet. Start by adding an animal, a garden bed, or a chore — or load a little example data to see how it all fits together.</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-          <button class="btn btn-primary" data-sample="1"><span class="g">Ã¢Å“Â¿</span> Load example data</button>
+          <button class="btn btn-primary" data-sample="1"><span class="g">✿</span> Load example data</button>
           <button class="btn" data-nav="animals">Add an animal</button>
           <button class="btn" data-nav="tasks">Add a chore</button>
         </div>
@@ -1442,7 +1452,7 @@ function renderDashboard(){
 
   let html = `<div class="tally-grid">
     <div class="tally t-eggs"><span class="tally-accent"></span>
-      <div class="tally-label">Eggs Ã‚Â· last 7 days</div>
+      <div class="tally-label">Eggs · last 7 days</div>
       <div class="tally-num">${eggs}</div>
       <div class="tally-foot">collected this week</div></div>
     <div class="tally t-animals"><span class="tally-accent"></span>
@@ -1456,7 +1466,7 @@ function renderDashboard(){
     <div class="tally t-money"><span class="tally-accent"></span>
       <div class="tally-label">${esc(monthName)} net</div>
       <div class="tally-num ${netClass}" style="font-size:30px">${fmtMoney(net)}</div>
-      <div class="tally-foot">${fmtMoney(inc)} in Ã‚Â· ${fmtMoney(exp)} out</div></div>
+      <div class="tally-foot">${fmtMoney(inc)} in · ${fmtMoney(exp)} out</div></div>
   </div>`;
 
   // all-time running balance (profit / loss)
@@ -1465,7 +1475,7 @@ function renderDashboard(){
   html += `<div class="balance-bar">
     <div class="balance-left">
       <div class="bl-label">All-time profit / loss</div>
-      <div class="balance-net ${allClass}">${all.net<0?"Ã¢Ë†â€™":""}${fmtMoney(Math.abs(all.net))}</div>
+      <div class="balance-net ${allClass}">${all.net<0?"−":""}${fmtMoney(Math.abs(all.net))}</div>
     </div>
     <div class="balance-right">
       <div class="bstat"><div class="v in">${fmtMoney(all.inc)}</div><div class="k">total earned</div></div>
@@ -1477,9 +1487,9 @@ function renderDashboard(){
   // income / expense itemized summary (this month)
   html += renderFinanceDashboardPanel();
 
-  // chores Ã¢â‚¬â€� week-ahead agenda (full width)
+  // chores — week-ahead agenda (full width)
   html += `<div class="panel">
-      <div class="panel-head"><div class="panel-title"><span class="g">Ã¢Å“â€œ</span>Chores Ã¢â‚¬â€� today &amp; the next 7 days</div>
+      <div class="panel-head"><div class="panel-title"><span class="g">✓</span>Chores — today &amp; the next 7 days</div>
         <button class="btn btn-sm" data-quick="tasks"><span class="g">+</span> Add</button></div>
       <div class="panel-body">${renderAgenda(choresAgenda(8))}</div>
     </div>`;
@@ -1487,7 +1497,7 @@ function renderDashboard(){
   // low stock + ready to harvest
   html += `<div class="section-gap"></div><div class="panel-row">
     <div class="panel">
-      <div class="panel-head"><div class="panel-title"><span class="g">Ã¢â€“Â¦</span>Low stock</div>
+      <div class="panel-head"><div class="panel-title"><span class="g">▦</span>Low stock</div>
         <button class="btn btn-sm" data-nav="inventory">Open supplies</button></div>
       <div class="panel-body">${
         low.length ? low.map(i=>`
@@ -1499,7 +1509,7 @@ function renderDashboard(){
       }</div>
     </div>
     <div class="panel">
-      <div class="panel-head"><div class="panel-title"><span class="g">Ã¢ï¿½â‚¬</span>Ready to harvest soon</div>
+      <div class="panel-head"><div class="panel-title"><span class="g">❀</span>Ready to harvest soon</div>
         <button class="btn btn-sm" data-nav="crops">Open garden</button></div>
       <div class="panel-body">${
         ready.length ? ready.map(c=>{
@@ -1508,7 +1518,7 @@ function renderDashboard(){
           const pill = d<0?`<span class="due-pill over">${Math.abs(d)}d overdue</span>`
                       : d===0?`<span class="due-pill today">today</span>`
                       : `<span class="due-pill soon">in ${d}d</span>`;
-          return `<div class="lrow"><div class="lrow-main">${esc(c.name)}${c.variety?` Ã‚Â· <span class="cell-sub">${esc(c.variety)}</span>`:""}
+          return `<div class="lrow"><div class="lrow-main">${esc(c.name)}${c.variety?` · <span class="cell-sub">${esc(c.variety)}</span>`:""}
             <div class="sub">${esc(c.bed||"")}</div></div>${pill}</div>`;
         }).join("")
         : `<div class="panel-empty">Nothing ripening in the next week.</div>`
@@ -1528,88 +1538,88 @@ function taskRow(t, showPill){
     else pill=`<span class="due-pill soon">in ${diff}d</span>`;
   }
   return `<div class="lrow ${t.done?"done":""}">
-    <button class="chk" data-toggle="${t.id}" aria-label="Toggle done">${t.done?"Ã¢Å“â€œ":""}</button>
+    <button class="chk" data-toggle="${t.id}" aria-label="Toggle done">${t.done?"✓":""}</button>
     <div class="lrow-main">${esc(t.title)}
-      <div class="sub">${t.category&&t.category!=="Ã¢â‚¬â€�"?esc(t.category):""}${t.recurring&&t.recurring!=="Never"?` Ã‚Â· repeats ${esc(t.recurring.toLowerCase())}`:""}</div>
+      <div class="sub">${t.category&&t.category!=="—"?esc(t.category):""}${t.recurring&&t.recurring!=="Never"?` · repeats ${esc(t.recurring.toLowerCase())}`:""}</div>
     </div>${pill}</div>`;
 }
 
 /* ---------- Render: generic collection table ---------- */
 const COLUMNS = {
   animals:[
-    {h:"Name",r:a=>{const sub=[a.breed,acquiredLabel(a)].filter(Boolean).join(" Ã‚Â· ");return `<span class="cell-name">${esc(a.name)}</span>`+(sub?`<div class="cell-sub">${esc(sub)}</div>`:"");}},
-    {h:"Type",r:a=>`<span class="chip teal">${esc(a.type||"Ã¢â‚¬â€�")}</span>`},
-    {h:"Sex",r:a=>esc(a.sex&&a.sex!=="Ã¢â‚¬â€�"?a.sex:"Ã¢â‚¬â€�"),num:true},
+    {h:"Name",r:a=>{const sub=[a.breed,acquiredLabel(a)].filter(Boolean).join(" · ");return `<span class="cell-name">${esc(a.name)}</span>`+(sub?`<div class="cell-sub">${esc(sub)}</div>`:"");}},
+    {h:"Type",r:a=>`<span class="chip teal">${esc(a.type||"—")}</span>`},
+    {h:"Sex",r:a=>esc(a.sex&&a.sex!=="—"?a.sex:"—"),num:true},
     {h:"Age",r:a=>ageStr(a.birthdate),num:true},
     {h:"Status",r:a=>statusChip(a.status)},
   ],
   crops:[
-    {h:"Crop",r:c=>`<span class="cell-name">${esc(c.name)}</span>`+(c.succession==="Yes"&&Number(c.successionDays)>0?`<span class="succ-badge" title="Succession planting">Ã¢â€ Â» every ${esc(c.successionDays)}d</span>`:"")+((c.variety||c.start&&c.start!=="Ã¢â‚¬â€�")?`<div class="cell-sub">${esc([c.variety,(c.start&&c.start!=="Ã¢â‚¬â€�"?c.start:"")].filter(Boolean).join(" Ã‚Â· "))}</div>`:"")},
-    {h:"Bed",r:c=>esc(c.bed||"Ã¢â‚¬â€�")},
+    {h:"Crop",r:c=>`<span class="cell-name">${esc(c.name)}</span>`+(c.succession==="Yes"&&Number(c.successionDays)>0?`<span class="succ-badge" title="Succession planting">↻ every ${esc(c.successionDays)}d</span>`:"")+((c.variety||c.start&&c.start!=="—")?`<div class="cell-sub">${esc([c.variety,(c.start&&c.start!=="—"?c.start:"")].filter(Boolean).join(" · "))}</div>`:"")},
+    {h:"Bed",r:c=>esc(c.bed||"—")},
     {h:"Planted",r:c=>{const p=cropPlantRange(c);return fmtRangeShort(p.from,p.to);},num:true},
     {h:"Harvest (est.)",r:c=>{const h=cropHarvest(c);return fmtRangeShort(h.from,h.to)+(Number(c.dtm)>0?`<div class="cell-sub">${c.dtm}d to maturity</div>`:"");},num:true},
     {h:"Status",r:c=>statusChip(cropStatus(c))},
   ],
   inventory:[
-    {h:"Item",r:i=>{const sub=[i.purchased?("bought "+fmtDateShort(i.purchased)):"", Number(i.cost)>0?fmtMoney(i.cost):""].filter(Boolean).join(" Ã‚Â· ");return `<span class="cell-name">${esc(i.item)}</span>`+(sub?`<div class="cell-sub">${esc(sub)}</div>`:"");}},
-    {h:"Category",r:i=>`<span class="chip muted">${esc(i.category||"Ã¢â‚¬â€�")}</span>`},
+    {h:"Item",r:i=>{const sub=[i.purchased?("bought "+fmtDateShort(i.purchased)):"", Number(i.cost)>0?fmtMoney(i.cost):""].filter(Boolean).join(" · ");return `<span class="cell-name">${esc(i.item)}</span>`+(sub?`<div class="cell-sub">${esc(sub)}</div>`:"");}},
+    {h:"Category",r:i=>`<span class="chip muted">${esc(i.category||"—")}</span>`},
     {h:"On hand",r:i=>{const lowHit=Number(i.low)>0&&(Number(i.qty)||0)<=Number(i.low);
       return `<span class="${lowHit?"low-flag":""}">${(Number(i.qty)||0)} ${esc(i.unit||"")}</span>`;},num:true},
-    {h:"Alert at",r:i=>i.low?esc(i.low+" "+(i.unit||"")):"Ã¢â‚¬â€�",num:true},
+    {h:"Alert at",r:i=>i.low?esc(i.low+" "+(i.unit||"")):"—",num:true},
   ],
   tasks:[
-    {h:"",r:t=>{const td=isoLocal(new Date());const done=isDoneOn(t,td);return `<button class="chk" data-toggle="${t.id}" data-date="${td}" aria-label="Toggle done">${done?"Ã¢Å“â€œ":""}</button>`;},w:"36px"},
+    {h:"",r:t=>{const td=isoLocal(new Date());const done=isDoneOn(t,td);return `<button class="chk" data-toggle="${t.id}" data-date="${td}" aria-label="Toggle done">${done?"✓":""}</button>`;},w:"36px"},
     {h:"Chore",r:t=>{const strike=(!isRecurring(t) && t.done);return `<span class="cell-name ${strike?'cell-sub':''}" style="${strike?'text-decoration:line-through':''}">${esc(t.title)}</span>`
       +(t.notes?`<div class="cell-sub">${esc(t.notes)}</div>`:"");}},
-    {h:"Area",r:t=>t.category&&t.category!=="Ã¢â‚¬â€�"?`<span class="chip muted">${esc(t.category)}</span>`:"Ã¢â‚¬â€�"},
-    {h:"Repeats",r:t=>t.recurring&&t.recurring!=="Never"?esc(t.recurring):"Ã¢â‚¬â€�"},
+    {h:"Area",r:t=>t.category&&t.category!=="—"?`<span class="chip muted">${esc(t.category)}</span>`:"—"},
+    {h:"Repeats",r:t=>t.recurring&&t.recurring!=="Never"?esc(t.recurring):"—"},
     {h:"Due / today",r:t=>dueCell(t),num:true},
   ],
   plants:[
     {h:"Plant",r:p=>`<span class="cell-name">${esc(p.name)}</span>`+(p.variety?`<div class="cell-sub">${esc(p.variety)}</div>`:"")},
-    {h:"Start",r:p=>p.start?`<span class="chip muted">${esc(p.start)}</span>`:"Ã¢â‚¬â€�"},
+    {h:"Start",r:p=>p.start?`<span class="chip muted">${esc(p.start)}</span>`:"—"},
     {h:"Start dates",r:p=>fmtMDRange(p.startDatesFrom,p.startDatesTo),num:true},
-    {h:"Days",r:p=>p.dtm?`<span class="mono">${esc(p.dtm)}d</span>`:"Ã¢â‚¬â€�",num:true},
+    {h:"Days",r:p=>p.dtm?`<span class="mono">${esc(p.dtm)}d</span>`:"—",num:true},
     {h:"Harvest (est.)",r:p=>{const h=plantHarvestMD(p);return fmtMDRange(h.from,h.to);},num:true},
   ],
   harvest:[
     {h:"Date",r:h=>fmtDate(h.date),num:true},
     {h:"What",r:h=>`<span class="cell-name">${esc(h.item)}</span>`},
     {h:"Amount",r:h=>`<span class="mono">${(Number(h.qty)||0)} ${esc(h.unit||"")}</span>`,num:true},
-    {h:"Value Ã¢â€ â€™ ledger",r:h=>{const v=harvestValue(h);return v>0?`<span class="lrow-amt in">${fmtMoney(v)}</span>`:`<span class="cell-sub">Ã¢â‚¬â€�</span>`;},num:true},
+    {h:"Value → ledger",r:h=>{const v=harvestValue(h);return v>0?`<span class="lrow-amt in">${fmtMoney(v)}</span>`:`<span class="cell-sub">—</span>`;},num:true},
     {h:"Notes",r:h=>esc(h.notes||"")},
   ],
   finance:[
     {h:"Date",r:f=>fmtDate(f.date),num:true},
     {h:"Type",r:f=>f.type==="Income"?`<span class="chip active">Income</span>`:`<span class="chip barn">Expense</span>`},
-    {h:"Category",r:f=>esc(f.category||"Ã¢â‚¬â€�")},
+    {h:"Category",r:f=>esc(f.category||"—")},
     {h:"Description",r:f=>esc(f.description||"")+(Array.isArray(f.items)&&f.items.length?`<div class="cell-sub">${f.items.length} item${f.items.length===1?"":"s"}: ${esc(f.items.map(li=>(li.item||"Item").trim()||"Item").join(", "))}</div>`:"")},
-    {h:"Amount",r:f=>`<span class="lrow-amt ${f.type==="Income"?"in":"out"}">${f.type==="Income"?"+":"Ã¢Ë†â€™"}${fmtMoney(f.amount).replace(cur(),cur())}</span>`,num:true},
+    {h:"Amount",r:f=>`<span class="lrow-amt ${f.type==="Income"?"in":"out"}">${f.type==="Income"?"+":"−"}${fmtMoney(f.amount).replace(cur(),cur())}</span>`,num:true},
   ],
   equipment:[
     {h:"Name",r:e=>`<span class="cell-name">${esc(e.name)}</span>`+(e.notes?`<div class="cell-sub">${esc(e.notes)}</div>`:"")},
-    {h:"Category",r:e=>`<span class="chip muted">${esc(e.category||"â€”")}</span>`},
+    {h:"Category",r:e=>`<span class="chip muted">${esc(e.category||"—")}</span>`},
     {h:"Qty",r:e=>`<span class="mono">${(Number(e.qty)||0)} ${esc(e.unit||"")}</span>`,num:true},
     {h:"Status",r:e=>e.status&&e.status!=="Owned"?`<span class="chip barn">${esc(e.status)}</span>`:""},
   ],
   family:[
     {h:"Name",r:p=>`<span class="fam-chip" style="background:${famColor(p.id)}"></span><span class="cell-name">${esc(p.name)}</span>`},
-    {h:"Role",r:p=>p.role&&p.role!=="Ã¢â‚¬â€�"?`<span class="chip muted">${esc(p.role)}</span>`:"Ã¢â‚¬â€�"},
-    {h:"Done (last 5d)",r:p=>{const n=recentChoreLog().filter(l=>l.by===p.id).length;return n?`<span class="mono">${n}</span>`:`<span class="cell-sub">Ã¢â‚¬â€�</span>`;},num:true},
+    {h:"Role",r:p=>p.role&&p.role!=="—"?`<span class="chip muted">${esc(p.role)}</span>`:"—"},
+    {h:"Done (last 5d)",r:p=>{const n=recentChoreLog().filter(l=>l.by===p.id).length;return n?`<span class="mono">${n}</span>`:`<span class="cell-sub">—</span>`;},num:true},
     {h:"Notes",r:p=>esc(p.notes||"")},
   ],
 };
 function ageStr(b){
-  const d=parseDate(b); if(!d) return "Ã¢â‚¬â€�";
+  const d=parseDate(b); if(!d) return "—";
   const days=daysBetween(d,new Date());
-  if(days<0) return "Ã¢â‚¬â€�";
+  if(days<0) return "—";
   if(days<31) return days+"d";
   if(days<365){ return Math.floor(days/30.4)+"mo"; }
   const y=Math.floor(days/365.25); const mo=Math.floor((days%365.25)/30.4);
   return y+"y"+(mo?" "+mo+"mo":"");
 }
 function statusChip(s){
-  s=s||"Ã¢â‚¬â€�";
+  s=s||"—";
   const map={Active:"active",Growing:"active",Harvesting:"warn",Planted:"teal",Planned:"muted",
     Done:"muted",Failed:"barn",Sold:"muted",Butchered:"muted",Deceased:"muted","Gave away":"muted"};
   return `<span class="chip ${map[s]||"muted"}">${esc(s)}</span>`;
@@ -1618,11 +1628,11 @@ function dueCell(t){
   if(isRecurring(t)){
     const today=startOfDay(new Date());
     const doneToday=(t.completions||[]).includes(isoLocal(new Date()));
-    if(occursOn(t,today)) return doneToday?`<span class="cell-sub">Ã¢Å“â€œ today</span>`:`<span class="due-pill today">today</span>`;
-    return `<span class="cell-sub">Ã¢â‚¬â€�</span>`;
+    if(occursOn(t,today)) return doneToday?`<span class="cell-sub">✓ today</span>`:`<span class="due-pill today">today</span>`;
+    return `<span class="cell-sub">—</span>`;
   }
   if(t.done) return `<span class="cell-sub">done</span>`;
-  const d=parseDate(t.due); if(!d) return "Ã¢â‚¬â€�";
+  const d=parseDate(t.due); if(!d) return "—";
   const diff=daysBetween(new Date(),d);
   if(diff<0) return `<span class="due-pill over">${Math.abs(diff)}d late</span>`;
   if(diff===0) return `<span class="due-pill today">today</span>`;
@@ -1688,7 +1698,7 @@ function renderCollection(key){
     const cur = (filters[key]&&filters[key].sel)||"__all__";
     selOptions = `<select class="filter-sel" data-filtersel="${key}">
       <option value="__all__">All</option>
-      ${opts.filter(o=>o!=="Ã¢â‚¬â€�").map(o=>`<option ${cur===o?"selected":""}>${esc(o)}</option>`).join("")}
+      ${opts.filter(o=>o!=="—").map(o=>`<option ${cur===o?"selected":""}>${esc(o)}</option>`).join("")}
     </select>`;
   }
 
@@ -1701,8 +1711,8 @@ function renderCollection(key){
     const alwaysOn = (key==="plants"||key==="inventory");
     return `<tr data-row="${r.id}">${tds}
       <td><div class="row-actions ${alwaysOn?"always":""}">${extra}
-        <button class="icon-btn" data-edit="${key}:${r.id}" aria-label="Edit">Ã¢Å“Å½</button>
-        <button class="icon-btn del" data-del="${key}:${r.id}" aria-label="Delete">Ã¢Å“â€¢</button>
+        <button class="icon-btn" data-edit="${key}:${r.id}" aria-label="Edit">✎</button>
+        <button class="icon-btn del" data-del="${key}:${r.id}" aria-label="Delete">✕</button>
       </div></td></tr>`;
   }).join("");
 
@@ -1712,8 +1722,8 @@ function renderCollection(key){
     ${key==="family"?homesteadNamePanel():""}
     ${key==="finance"?renderFinanceBreakdown(finPeriod):""}
     <div class="toolbar">
-      <div class="search"><span class="mag">Ã¢Å’â€¢</span>
-        <input type="text" placeholder="Search ${esc(sc.nav.toLowerCase())}Ã¢â‚¬Â¦" data-search="${key}" value="${esc((filters[key]&&filters[key].q)||"")}">
+      <div class="search"><span class="mag">⌕</span>
+        <input type="text" placeholder="Search ${esc(sc.nav.toLowerCase())}…" data-search="${key}" value="${esc((filters[key]&&filters[key].q)||"")}">
       </div>
       ${selOptions}
       ${key==="tasks"?`<label class="show-done"><input type="checkbox" data-showdone ${(filters.tasks&&filters.tasks.showDone)?"checked":""}> Show completed</label>`:""}
@@ -1721,21 +1731,21 @@ function renderCollection(key){
     </div>
     ${filtered.length? `<div class="table-wrap"><table>
       <thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`
-      : `<div class="empty"><div class="empty-glyph">Ã¢Å’â€¢</div><h3>No matches</h3><p>Nothing fits that search. Try clearing the filter.</p></div>`}
+      : `<div class="empty"><div class="empty-glyph">⌕</div><h3>No matches</h3><p>Nothing fits that search. Try clearing the filter.</p></div>`}
   `;
   const si=$('[data-search="'+key+'"]');
   if(si && !suppressSearchFocus){ si.focus(); si.setSelectionRange(si.value.length,si.value.length); }
 }
 
 function collectionSub(key){
-  if(key==="animals"){ const a=activeAnimals().length; return `${a} active Ã‚Â· ${state.animals.length} on record`; }
+  if(key==="animals"){ const a=activeAnimals().length; return `${a} active · ${state.animals.length} on record`; }
   if(key==="inventory"){ const l=lowStock().length; return l?`${l} item${l===1?"":"s"} low on stock`:"all items stocked"; }
   if(key==="tasks"){ const d=tasksDue().length; return d?`${d} due now`:"nothing overdue"; }
   if(key==="harvest"){ const e=eggsThisWeek(); return `${e} eggs logged in the last 7 days`; }
-  if(key==="finance"){ const {net}=netThisMonth(); return `this month's net: ${fmtMoney(net)}  Ã‚Â·  tap a row to edit`; }
+  if(key==="finance"){ const {net}=netThisMonth(); return `this month's net: ${fmtMoney(net)}  ·  tap a row to edit`; }
   if(key==="crops"){ const g=state.crops.filter(c=>["Growing","Harvesting","Planted","Planted"].includes(cropStatus(c))).length; return `${g} in the ground`; }
-  if(key==="plants"){ return `${state.plants.length} saved plant${state.plants.length===1?"":"s"} Ã‚Â· click Ã¢â‚¬Å“+ GardenÃ¢â‚¬ï¿½ to plant one this year`; }
-  if(key==="family"){ return `${state.family.length} member${state.family.length===1?"":"s"} Ã‚Â· chores can be checked off as Ã¢â‚¬Å“done byÃ¢â‚¬ï¿½ each of them`; }
+  if(key==="plants"){ return `${state.plants.length} saved plant${state.plants.length===1?"":"s"} · click “+ Garden” to plant one this year`; }
+  if(key==="family"){ return `${state.family.length} member${state.family.length===1?"":"s"} · chores can be checked off as “done by” each of them`; }
   return "";
 }
 
@@ -1744,9 +1754,9 @@ function emptyBlock(key){
   const blurbs={
     animals:"No animals yet. Add your first hen, goat, or hive and keep tabs on the whole flock.",
     crops:"The garden's empty on paper. Add a crop to track what's planted and when it'll be ready.",
-    plants:"Build a library of the plants you grow Ã¢â‚¬â€� variety, start method, days to maturity. Then each season just click Ã¢â‚¬Å“+ GardenÃ¢â‚¬ï¿½ to plant one without re-typing it all.",
-    inventory:"No supplies logged. Add feed, seed, or tools with a cost and they go to the ledger as an expense Ã¢â‚¬â€� plus you get a heads-up before you run low.",
-    tasks:"No chores listed. Add one Ã¢â‚¬â€� set it to repeat and it'll roll forward each time you finish it.",
+    plants:"Build a library of the plants you grow — variety, start method, days to maturity. Then each season just click “+ Garden” to plant one without re-typing it all.",
+    inventory:"No supplies logged. Add feed, seed, or tools with a cost and they go to the ledger as an expense — plus you get a heads-up before you run low.",
+    tasks:"No chores listed. Add one — set it to repeat and it'll roll forward each time you finish it.",
     harvest:"No harvest logged. Record eggs, milk, or produce and watch the weekly tallies add up.",
     finance:"The ledger's blank. Log what you spend and what you bring in to see your monthly net.",
     family:"Add the people who pitch in. Then when you finish a chore you can record who did it, and see everyone's recent work in Completed.",
@@ -1793,15 +1803,15 @@ function lineItemRowHtml(li,i){
     <input data-li="${i}:item" type="text" value="${esc(li.item||"")}" placeholder="Item or description" aria-label="Item name">
     <input data-li="${i}:qty" type="number" step="any" min="0" class="li-num" value="${esc(li.qty||"")}" placeholder="1" aria-label="Quantity">
     <input data-li="${i}:price" type="number" step="any" min="0" class="li-num" value="${esc(li.price||"")}" placeholder="0.00" aria-label="Unit price">
-    <span class="li-sum" data-lisum="${i}">${sum?fmtMoney(sum):"Ã¢â‚¬â€�"}</span>
-    <button type="button" class="icon-btn del" data-lidel="${i}" aria-label="Remove item">Ã¢Å“â€¢</button>
+    <span class="li-sum" data-lisum="${i}">${sum?fmtMoney(sum):"—"}</span>
+    <button type="button" class="icon-btn del" data-lidel="${i}" aria-label="Remove item">✕</button>
   </div>`;
 }
 function renderLineItems(){
   const list=Array.isArray(formData.items)?formData.items:[];
   const box=$("#liRows"); if(!box) return;
   box.innerHTML = list.length ? list.map(lineItemRowHtml).join("")
-    : `<div class="li-empty">No line items yet Ã¢â‚¬â€� leave it blank to log a single total, or add items to itemize this entry.</div>`;
+    : `<div class="li-empty">No line items yet — leave it blank to log a single total, or add items to itemize this entry.</div>`;
   const tot=$("#liTotal"); if(tot) tot.textContent="Items total: "+fmtMoney(lineItemsTotal(list));
 }
 function captureLineItems(){
@@ -1815,7 +1825,7 @@ function captureLineItems(){
   document.querySelectorAll("#modalBody [data-lisum]").forEach(el=>{
     const li=rows[Number(el.dataset.lisum)];
     const sum=li?lineItemTotal(li):0;
-    el.textContent=sum?fmtMoney(sum):"Ã¢â‚¬â€�";
+    el.textContent=sum?fmtMoney(sum):"—";
   });
   const tot=$("#liTotal"); if(tot) tot.textContent="Items total: "+fmtMoney(lineItemsTotal(formData.items));
   const hint=$("#liAutoHint");
@@ -1839,9 +1849,9 @@ function fieldHtml(f,r){
   }
   if(f.type==="plantref"){
     const others=(state.plants||[]).filter(p=>p.id!==(editing&&editing.id));
-    const opts=others.map(p=>`<option value="${p.id}">${esc(p.name)}${p.variety?" Ã¢â‚¬â€� "+esc(p.variety):""}</option>`).join("");
+    const opts=others.map(p=>`<option value="${p.id}">${esc(p.name)}${p.variety?" — "+esc(p.variety):""}</option>`).join("");
     return `<div class="field"><label>${esc(f.label)}</label>
-      <select data-plantref class="plantref">${others.length?`<option value="">Choose a plant to copyÃ¢â‚¬Â¦</option>${opts}`:`<option value="">No other plants in the library yet</option>`}</select></div>`;
+      <select data-plantref class="plantref">${others.length?`<option value="">Choose a plant to copy…</option>${opts}`:`<option value="">No other plants in the library yet</option>`}</select></div>`;
   }
   if(f.type==="daterange"){
     const vf=esc(r[f.k+"From"]!=null?r[f.k+"From"]:"");
@@ -1878,7 +1888,7 @@ function fieldHtml(f,r){
   let input;
   if(f.type==="select"){
     const opts = typeof f.options==="function" ? f.options() : f.options;
-    const addOpt = f.addable ? `<option value="__add__">Ã¯Â¼â€¹ Add a new ${esc(f.label.toLowerCase())}Ã¢â‚¬Â¦</option>` : "";
+    const addOpt = f.addable ? `<option value="__add__">＋ Add a new ${esc(f.label.toLowerCase())}…</option>` : "";
     input=`<select id="${id}" data-f="${f.k}">${opts.map(o=>`<option ${String(val)===String(o)?"selected":""}>${esc(o)}</option>`).join("")}${addOpt}</select>`;
   } else if(f.type==="textarea"){
     input=`<textarea id="${id}" data-f="${f.k}" placeholder="${esc(f.ph||"")}">${esc(val)}</textarea>`;
@@ -1932,20 +1942,20 @@ function saveForm(){
   let extra="";
   if(key==="animals"){
     syncAnimalLedger(obj);
-    if(obj.acquired==="Purchased" && Number(obj.price)>0) extra=" Ã‚Â· "+fmtMoney(obj.price)+" logged to ledger";
+    if(obj.acquired==="Purchased" && Number(obj.price)>0) extra=" · "+fmtMoney(obj.price)+" logged to ledger";
   }
   if(key==="harvest"){
     syncHarvestLedger(obj);
-    const v=harvestValue(obj); if(v>0) extra=" Ã‚Â· "+fmtMoney(v)+" saved Ã¢â€ â€™ ledger";
+    const v=harvestValue(obj); if(v>0) extra=" · "+fmtMoney(v)+" saved → ledger";
   }
   if(key==="inventory"){
     syncSupplyLedger(obj);
-    if(Number(obj.cost)>0) extra=" Ã‚Â· "+fmtMoney(obj.cost)+" expense Ã¢â€ â€™ ledger";
+    if(Number(obj.cost)>0) extra=" · "+fmtMoney(obj.cost)+" expense → ledger";
   }
   if(key==="plants"){
     if(obj.start!=="Purchase") obj.price="";
     syncPlantLedger(obj);
-    if(obj.start==="Purchase" && Number(obj.price)>0) extra=" Ã‚Â· "+fmtMoney(obj.price)+" expense Ã¢â€ â€™ ledger";
+    if(obj.start==="Purchase" && Number(obj.price)>0) extra=" · "+fmtMoney(obj.price)+" expense → ledger";
   }
   if(id){
     const idx=state[key].findIndex(x=>x.id===id); state[key][idx]=obj;
@@ -1969,7 +1979,7 @@ function closeModal(){ $("#modalBack").classList.remove("open"); editing=null; }
 
 /* ---------- Mutations ---------- */
 function acquiredLabel(a){
-  if(!a.acquired || a.acquired==="Ã¢â‚¬â€�") return "";
+  if(!a.acquired || a.acquired==="—") return "";
   if(a.acquired==="Purchased") return Number(a.price)>0 ? "Purchased "+fmtMoney(a.price) : "Purchased";
   return a.acquired;
 }
@@ -2024,7 +2034,7 @@ function openRestock(itemId){
     <div class="field"><label>Quantity added</label>
       <div class="range-row"><input id="rsQty" class="mono" type="number" step="any" placeholder="0"><span class="range-sep">${esc(it.unit||"units")}</span></div></div>
     <div class="field"><label>Cost</label>
-      <input id="rsCost" class="mono" type="number" step="any" placeholder="total ${esc(cur())} Ã¢â‚¬â€� added to the ledger"></div>
+      <input id="rsCost" class="mono" type="number" step="any" placeholder="total ${esc(cur())} — added to the ledger"></div>
     <div class="field"><label>Date bought</label>
       <input id="rsDate" type="date" value="${todayStr()}"></div>
     <div class="vp-preview" id="rsPreview"></div>`;
@@ -2037,7 +2047,7 @@ function updateRestockPreview(){
   const added=Number($("#rsQty").value)||0;
   const cost=Number($("#rsCost").value)||0;
   const newTotal=(Number(it.qty)||0)+added;
-  el.innerHTML = `New total: <b>${newTotal} ${esc(it.unit||"")}</b>`+(cost>0?` Ã‚Â· adds a <b>${fmtMoney(cost)}</b> expense to the ledger`:` Ã‚Â· no cost entered`);
+  el.innerHTML = `New total: <b>${newTotal} ${esc(it.unit||"")}</b>`+(cost>0?` · adds a <b>${fmtMoney(cost)}</b> expense to the ledger`:` · no cost entered`);
 }
 function saveRestock(){
   const it=state.inventory.find(x=>x.id===restockingId); if(!it){ closeRestock(); return; }
@@ -2054,7 +2064,7 @@ function saveRestock(){
     it.restockLedgerIds.push(fid);
   }
   save(); closeRestock(); rerender();
-  toast("Restocked"+(cost>0?" Ã‚Â· "+fmtMoney(cost)+" expense Ã¢â€ â€™ ledger":""));
+  toast("Restocked"+(cost>0?" · "+fmtMoney(cost)+" expense → ledger":""));
 }
 function closeRestock(){ $("#restockBack").classList.remove("open"); restockingId=null; }
 /* ---------- Family + chore completion log ---------- */
@@ -2084,7 +2094,7 @@ function applyComplete(id, dateStr, by){
   state.choreLog = state.choreLog||[];
   state.choreLog.push({ id:uid(), taskId:id, title:t.title||"", category:t.category||"", date:ds, by:by||"", at:Date.now() });
   pruneChoreLog(); save(); rerender();
-  toast("Chore completed"+(by?" Ã‚Â· "+famName(by):"")+" Ã¢Å“â€œ");
+  toast("Chore completed"+(by?" · "+famName(by):"")+" ✓");
 }
 function applyUncomplete(id, dateStr){
   const t=state.tasks.find(x=>x.id===id); if(!t) return;
@@ -2112,8 +2122,8 @@ function openByPicker(id, dateStr, title){
   $("#byBody").innerHTML = `
     <p class="vp-intro">Completed: <b>${esc(title)}</b></p>
     <div class="by-list">
-      ${people.map(p=>`<button class="by-opt" data-by="${p.id}"><span class="fam-chip" style="background:${famColor(p.id)}"></span>${esc(p.name)}${p.role&&p.role!=="Ã¢â‚¬â€�"?`<span class="by-role">${esc(p.role)}</span>`:""}</button>`).join("")}
-      <button class="by-opt by-skip" data-by="__none__">Skip Ã¢â‚¬â€� no one in particular</button>
+      ${people.map(p=>`<button class="by-opt" data-by="${p.id}"><span class="fam-chip" style="background:${famColor(p.id)}"></span>${esc(p.name)}${p.role&&p.role!=="—"?`<span class="by-role">${esc(p.role)}</span>`:""}</button>`).join("")}
+      <button class="by-opt by-skip" data-by="__none__">Skip — no one in particular</button>
     </div>`;
   $("#byBack").classList.add("open");
 }
@@ -2201,7 +2211,7 @@ function loadSample(){
     {item:"Straw",category:"Bedding",qty:3,unit:"bales",low:4,purchased:d(-20),cost:"24.00"},
     {item:"Tomato seeds",category:"Seed",qty:12,unit:"packets",low:0,purchased:d(-40),cost:"18.75"},
     {item:"Canning lids",category:"Hardware",qty:8,unit:"boxes",low:6,purchased:d(-60),cost:"12.00"},
-    {item:"Strawberry jam",category:"Preserved food",qty:14,unit:"jars",low:0,notes:"Homemade Ã¢â‚¬â€� no cost"},
+    {item:"Strawberry jam",category:"Preserved food",qty:14,unit:"jars",low:0,notes:"Homemade — no cost"},
   ]);
   state.inventory.forEach(it=>{ if(Number(it.cost)>0 && !it.supplyLedgerId) syncSupplyLedger(it); });
   add("tasks",[
@@ -2223,7 +2233,7 @@ function loadSample(){
     {date:d(-3),item:"Green beans",qty:2,unit:"lb"},
   ]);
   add("finance",[
-    {date:d(-8),type:"Income",category:"Eggs",amount:"24.00",description:"Egg sales Ã¢â‚¬â€� farmstand",
+    {date:d(-8),type:"Income",category:"Eggs",amount:"24.00",description:"Egg sales — farmstand",
       items:[{item:"Dozen eggs",qty:"4",price:"6.00"}]},
     {date:d(-2),type:"Income",category:"Produce",amount:"40.00",description:"Beans & tomatoes at market",
       items:[{item:"Green beans",qty:"8",price:"2.50"},{item:"San Marzano tomatoes",qty:"8",price:"2.50"}]},
@@ -2265,28 +2275,28 @@ function clearAll(){
 // (relative to first fall frost, FFF), or a fixed months:[start,end] (0-indexed).
 // phase: "indoor" (start seeds inside), "out" (sow/transplant outdoors), "harvest".
 const PLANTING_GUIDE = [
-  {crop:"Tomatoes", hint:"warm-season Ã‚Â· transplant", bands:[{p:"indoor",w:[-8,-6]},{p:"out",w:[1,3]},{p:"harvest",w:[10,18]}]},
-  {crop:"Peppers", hint:"warm-season Ã‚Â· transplant", bands:[{p:"indoor",w:[-9,-7]},{p:"out",w:[2,4]},{p:"harvest",w:[12,20]}]},
-  {crop:"Eggplant", hint:"warm-season Ã‚Â· transplant", bands:[{p:"indoor",w:[-8,-6]},{p:"out",w:[2,4]},{p:"harvest",w:[12,19]}]},
-  {crop:"Broccoli", hint:"cool-season Ã‚Â· transplant", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,-1]},{p:"harvest",w:[5,11]}]},
-  {crop:"Cabbage", hint:"cool-season Ã‚Â· transplant", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,-1]},{p:"harvest",w:[7,13]}]},
-  {crop:"Kale", hint:"cool-season Ã‚Â· hardy", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,0]},{p:"harvest",w:[6,16]}]},
-  {crop:"Lettuce", hint:"cool-season Ã‚Â· succession", bands:[{p:"out",w:[-4,3]},{p:"harvest",w:[2,12]}]},
-  {crop:"Spinach", hint:"cool-season Ã‚Â· direct sow", bands:[{p:"out",w:[-6,-2]},{p:"harvest",w:[-1,6]}]},
-  {crop:"Peas", hint:"cool-season Ã‚Â· direct sow", bands:[{p:"out",w:[-6,-3]},{p:"harvest",w:[2,8]}]},
+  {crop:"Tomatoes", hint:"warm-season · transplant", bands:[{p:"indoor",w:[-8,-6]},{p:"out",w:[1,3]},{p:"harvest",w:[10,18]}]},
+  {crop:"Peppers", hint:"warm-season · transplant", bands:[{p:"indoor",w:[-9,-7]},{p:"out",w:[2,4]},{p:"harvest",w:[12,20]}]},
+  {crop:"Eggplant", hint:"warm-season · transplant", bands:[{p:"indoor",w:[-8,-6]},{p:"out",w:[2,4]},{p:"harvest",w:[12,19]}]},
+  {crop:"Broccoli", hint:"cool-season · transplant", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,-1]},{p:"harvest",w:[5,11]}]},
+  {crop:"Cabbage", hint:"cool-season · transplant", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,-1]},{p:"harvest",w:[7,13]}]},
+  {crop:"Kale", hint:"cool-season · hardy", bands:[{p:"indoor",w:[-7,-5]},{p:"out",w:[-3,0]},{p:"harvest",w:[6,16]}]},
+  {crop:"Lettuce", hint:"cool-season · succession", bands:[{p:"out",w:[-4,3]},{p:"harvest",w:[2,12]}]},
+  {crop:"Spinach", hint:"cool-season · direct sow", bands:[{p:"out",w:[-6,-2]},{p:"harvest",w:[-1,6]}]},
+  {crop:"Peas", hint:"cool-season · direct sow", bands:[{p:"out",w:[-6,-3]},{p:"harvest",w:[2,8]}]},
   {crop:"Carrots", hint:"direct sow", bands:[{p:"out",w:[-3,4]},{p:"harvest",w:[7,14]}]},
   {crop:"Beets", hint:"direct sow", bands:[{p:"out",w:[-3,3]},{p:"harvest",w:[6,12]}]},
-  {crop:"Radishes", hint:"fast Ã‚Â· succession", bands:[{p:"out",w:[-4,6]},{p:"harvest",w:[-1,9]}]},
+  {crop:"Radishes", hint:"fast · succession", bands:[{p:"out",w:[-4,6]},{p:"harvest",w:[-1,9]}]},
   {crop:"Onions", hint:"from sets/transplant", bands:[{p:"out",w:[-3,0]},{p:"harvest",w:[10,16]}]},
   {crop:"Potatoes", hint:"plant seed potatoes", bands:[{p:"out",w:[-2,2]},{p:"harvest",w:[11,17]}]},
-  {crop:"Bush beans", hint:"warm-season Ã‚Â· direct sow", bands:[{p:"out",w:[1,6]},{p:"harvest",w:[8,14]}]},
+  {crop:"Bush beans", hint:"warm-season · direct sow", bands:[{p:"out",w:[1,6]},{p:"harvest",w:[8,14]}]},
   {crop:"Cucumbers", hint:"warm-season", bands:[{p:"indoor",w:[-3,-2]},{p:"out",w:[1,4]},{p:"harvest",w:[8,14]}]},
   {crop:"Zucchini", hint:"warm-season", bands:[{p:"indoor",w:[-3,-2]},{p:"out",w:[1,4]},{p:"harvest",w:[8,13]}]},
-  {crop:"Winter squash", hint:"warm-season Ã‚Â· long", bands:[{p:"indoor",w:[-3,-2]},{p:"out",w:[1,3]},{p:"harvest",w:[16,22]}]},
-  {crop:"Pumpkins", hint:"warm-season Ã‚Â· long", bands:[{p:"out",w:[1,3]},{p:"harvest",w:[16,22]}]},
-  {crop:"Sweet corn", hint:"warm-season Ã‚Â· direct sow", bands:[{p:"out",w:[1,4]},{p:"harvest",w:[12,16]}]},
-  {crop:"Basil", hint:"warm-season Ã‚Â· tender", bands:[{p:"indoor",w:[-6,-4]},{p:"out",w:[1,3]},{p:"harvest",w:[7,18]}]},
-  {crop:"Garlic", hint:"plant fall Ã‚Â· harvest summer", bands:[{p:"out",w:[-2,2],ref:"fall"},{p:"harvest",m:[6,7]}]},
+  {crop:"Winter squash", hint:"warm-season · long", bands:[{p:"indoor",w:[-3,-2]},{p:"out",w:[1,3]},{p:"harvest",w:[16,22]}]},
+  {crop:"Pumpkins", hint:"warm-season · long", bands:[{p:"out",w:[1,3]},{p:"harvest",w:[16,22]}]},
+  {crop:"Sweet corn", hint:"warm-season · direct sow", bands:[{p:"out",w:[1,4]},{p:"harvest",w:[12,16]}]},
+  {crop:"Basil", hint:"warm-season · tender", bands:[{p:"indoor",w:[-6,-4]},{p:"out",w:[1,3]},{p:"harvest",w:[7,18]}]},
+  {crop:"Garlic", hint:"plant fall · harvest summer", bands:[{p:"out",w:[-2,2],ref:"fall"},{p:"harvest",m:[6,7]}]},
 ];
 const PHASE_LABEL = {indoor:"Start indoors", out:"Sow / transplant outside", harvest:"Harvest"};
 
@@ -2330,8 +2340,8 @@ function renderCompleted(){
   $("#topActions").innerHTML=`<button class="btn" data-nav="tasks">Back to chores</button>`;
   const log=recentChoreLog();
   if(!log.length){
-    $("#content").innerHTML=`<div class="empty"><div class="empty-glyph">Ã¢ï¿½â€™</div><h3>Nothing completed yet</h3>
-      <p>As you check off chores, they appear here for five days Ã¢â‚¬â€� along with who did them.</p></div>`;
+    $("#content").innerHTML=`<div class="empty"><div class="empty-glyph">❒</div><h3>Nothing completed yet</h3>
+      <p>As you check off chores, they appear here for five days — along with who did them.</p></div>`;
     return;
   }
   const groups={};
@@ -2342,18 +2352,18 @@ function renderCompleted(){
   const body=days.map(d=>{
     const label = d===today?"Today" : d===yest?"Yesterday" : fmtDateShort(d);
     const rows=groups[d].map(l=>{
-      const by = l.by ? `<span class="by-tag" style="--c:${famColor(l.by)}">${esc(famName(l.by)||"Ã¢â‚¬â€�")}</span>` : `<span class="by-tag none">unassigned</span>`;
-      const cat = l.category&&l.category!=="Ã¢â‚¬â€�"?`<span class="chip muted">${esc(l.category)}</span>`:"";
+      const by = l.by ? `<span class="by-tag" style="--c:${famColor(l.by)}">${esc(famName(l.by)||"—")}</span>` : `<span class="by-tag none">unassigned</span>`;
+      const cat = l.category&&l.category!=="—"?`<span class="chip muted">${esc(l.category)}</span>`:"";
       return `<div class="done-row">
         <div class="done-main"><span class="done-title">${esc(l.title)}</span> ${cat}</div>
         ${by}
-        <button class="icon-btn" data-uncomplete="${l.taskId}:${l.date}" title="Undo Ã¢â‚¬â€� mark not done">Ã¢â€ Â©</button>
+        <button class="icon-btn" data-uncomplete="${l.taskId}:${l.date}" title="Undo — mark not done">↩</button>
       </div>`;
     }).join("");
     return `<div class="done-day"><div class="agenda-day"><span class="agenda-label">${esc(label)}</span><span class="agenda-date">${groups[d].length} done</span></div>${rows}</div>`;
   }).join("");
   $("#content").innerHTML = `<div class="panel"><div class="panel-body" style="padding:4px 6px">${body}</div></div>
-    <p class="done-foot">Completions older than 5 days drop off here automatically Ã¢â‚¬â€� your chores stay marked done.</p>`;
+    <p class="done-foot">Completions older than 5 days drop off here automatically — your chores stay marked done.</p>`;
 }
 function renderPlanting(){
   const lsf=frostDate(state.meta.frostSpring), fff=frostDate(state.meta.frostFall);
@@ -2362,7 +2372,7 @@ function renderPlanting(){
   const thisMonth=new Date().getMonth();
 
   $("#pageTitle").textContent="Planting calendar";
-  $("#pageSub").textContent=`last spring frost ~ ${fmtDateShort(new Date().getFullYear()+"-"+state.meta.frostSpring)} Ã‚Â· first fall frost ~ ${fmtDateShort(new Date().getFullYear()+"-"+state.meta.frostFall)}`;
+  $("#pageSub").textContent=`last spring frost ~ ${fmtDateShort(new Date().getFullYear()+"-"+state.meta.frostSpring)} · first fall frost ~ ${fmtDateShort(new Date().getFullYear()+"-"+state.meta.frostFall)}`;
   $("#topActions").innerHTML=`<button class="btn" data-nav="crops">Open garden list</button>`;
 
   // this-month actions
@@ -2434,7 +2444,7 @@ function renderPlanting(){
         bars += `<div class="cal-pbar" style="left:${pos(fh)}%;width:${pos(fhEnd-fh)}%;background:var(--barn);opacity:.32" title="harvest window"></div>`;
       }
       const startFrac = fp!=null?fp:fh;
-      if(startFrac!=null) bars += `<div class="cal-dot" style="left:${pos(startFrac)}%;background:${methodColor(c.start)}" title="${esc(indoors?"sown indoors":(c.start&&c.start!=="Ã¢â‚¬â€�"?c.start:"planted"))}"></div>`;
+      if(startFrac!=null) bars += `<div class="cal-dot" style="left:${pos(startFrac)}%;background:${methodColor(c.start)}" title="${esc(indoors?"sown indoors":(c.start&&c.start!=="—"?c.start:"planted"))}"></div>`;
       if(ft!=null) bars += `<div class="cal-tick" style="left:${pos(ft)}%" title="transplanted outdoors"></div>`;
       if(fh!=null) bars += `<div class="cal-dot harvest-dot" style="left:${pos(fh)}%" title="estimated harvest"></div>`;
       // succession plantings: repeat planting (and its harvest) every N days until first fall frost
@@ -2450,7 +2460,7 @@ function renderPlanting(){
         }
       }
       bars += `<div class="cal-today" style="left:${pos(todayFrac)}%"></div>`;
-      const sub=[c.variety,(c.start&&c.start!=="Ã¢â‚¬â€�"?c.start:""),(Number(c.dtm)>0?c.dtm+"d":""),(c.succession==="Yes"&&Number(c.successionDays)>0?"Ã¢â€ Â» every "+c.successionDays+"d":"")].filter(Boolean).join(" Ã‚Â· ");
+      const sub=[c.variety,(c.start&&c.start!=="—"?c.start:""),(Number(c.dtm)>0?c.dtm+"d":""),(c.succession==="Yes"&&Number(c.successionDays)>0?"↻ every "+c.successionDays+"d":"")].filter(Boolean).join(" · ");
       return `<div class="cal-row">
         <div class="cal-label">${esc(c.name)}${sub?`<span class="h">${esc(sub)}</span>`:""}</div>
         <div class="cal-track">${bars}</div>
@@ -2466,10 +2476,10 @@ function renderPlanting(){
   $("#content").innerHTML = `
     ${editor}
     <div class="panel" style="margin-bottom:18px">
-      <div class="panel-head"><div class="panel-title"><span class="g">Ã¢ï¿½ï¿½</span>In the garden this ${esc(monthName)}</div></div>
+      <div class="panel-head"><div class="panel-title"><span class="g">❁</span>In the garden this ${esc(monthName)}</div></div>
       <div class="panel-body" style="padding:14px 16px">
         ${anyThisMonth ? line("indoor")+line("out")+line("harvest")
-          : `<div style="color:var(--ink-faint);font-size:13.5px">Quiet month on the planting front Ã¢â‚¬â€� a good time for planning, soil prep, and tool maintenance.</div>`}
+          : `<div style="color:var(--ink-faint);font-size:13.5px">Quiet month on the planting front — a good time for planning, soil prep, and tool maintenance.</div>`}
       </div>
     </div>
 
@@ -2498,7 +2508,7 @@ function renderPlanting(){
       <div class="cal-body">${rows}</div>
     </div>
     <p style="color:var(--ink-faint);font-size:12px;margin-top:14px;max-width:640px">
-      The guide is a general reference for a temperate climate, timed to your frost dates above. Local conditions, microclimates, and specific varieties vary Ã¢â‚¬â€� treat it as a starting point, not gospel.
+      The guide is a general reference for a temperate climate, timed to your frost dates above. Local conditions, microclimates, and specific varieties vary — treat it as a starting point, not gospel.
     </p>`;
 
   const fs=$("#frostSave");
@@ -2613,7 +2623,7 @@ document.addEventListener("change",(e)=>{
         state.meta[fdef0.addable]=state.meta[fdef0.addable]||[];
         const existing=(typeof fdef0.options==="function"?fdef0.options():fdef0.options).map(String);
         if(!existing.includes(v)) state.meta[fdef0.addable].push(v);
-        save(); formData[k]=v; toast("Added Ã¢â‚¬Å“"+v+"Ã¢â‚¬ï¿½");
+        save(); formData[k]=v; toast("Added “"+v+"”");
       } else {
         const first=(typeof fdef0.options==="function"?fdef0.options():fdef0.options)[0];
         formData[k]=(prev && prev!=="__add__")?prev:first;
@@ -2661,7 +2671,7 @@ $("#menuToggle").addEventListener("click",openMobileNav);
 $("#scrim").addEventListener("click",closeMobileNav);
 
 /* ---------- Boot ---------- */
-$("#brandDate").textContent = new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}).replace(/,/g,"")+" Ã‚Â· "+new Date().getFullYear();
+$("#brandDate").textContent = new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}).replace(/,/g,"")+" · "+new Date().getFullYear();
 applyBrand();
 probeStorage();
 rerender();
