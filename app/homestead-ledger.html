@@ -326,6 +326,15 @@ tr:hover .row-actions{opacity:1;}
 .fin-cat-sum{font-family:var(--font-mono);font-size:13px;font-weight:600;}
 .fin-cat-sum.in{color:var(--good);} .fin-cat-sum.out{color:var(--barn);}
 .fin-cat-note{padding:8px 16px 10px;font-size:11.5px;color:var(--ink-faint);}
+.fin-cat-manage-list{max-height:240px;overflow:auto;}
+.fin-cat-manage-row{display:flex;align-items:center;gap:6px;padding:6px 14px;border-top:1px solid var(--rule-soft);}
+.fin-cat-manage-row:first-child{border-top:none;}
+.fin-cat-manage-row:hover{background:var(--card-2);}
+.fin-cat-manage-name{flex:1;min-width:0;font-size:13px;color:var(--ink);}
+.fin-cat-manage-row .icon-btn{opacity:.7;}
+.fin-cat-manage-row:hover .icon-btn{opacity:1;}
+.fin-cat-add{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--rule);background:var(--card-2);}
+.fin-cat-add input{flex:1;min-width:0;}
 
 /* ---------- Line-item editor in the ledger form ---------- */
 .li-editor{border:1px solid var(--rule);border-radius:8px;background:var(--card-2);padding:11px;}
@@ -980,20 +989,24 @@ function animalTypeOptions(){
   const base=TYPES.filter(t=>t!=="Other");
   return [...base, ...custom.filter(c=>!base.includes(c)), "Other"];
 }
-function financeCategoryOptions(){
-  const custom=(state.meta.categories||[]).filter(Boolean);
-  const base=["Eggs","Produce","Savings","Honey","Feed","Livestock","Supplies","Hardware"];
-  return [...base,...custom.filter(c=>!base.includes(c)),"Other"];
+function financeCategoryDefaults(type){
+  return type==="Income"
+    ? ["Eggs","Produce","Savings","Honey","Other"]
+    : ["Feed","Livestock","Supplies","Hardware","Other"];
 }
-function financeCategoryOptions(){
-  const isInc=(this&&this===financeCategoryOptions)?true:false; // not used, kept for pattern consistency
-  const incCat=(state.meta.incomeCategories||[]).filter(Boolean);
-  const expCat=(state.meta.expenseCategories||[]).filter(Boolean);
-  const baseInc=["Eggs","Produce","Savings","Honey"];
-  const baseExp=["Feed","Livestock","Supplies","Hardware","Other"];
-  const optsInc=[...baseInc,...incCat.filter(c=>!baseInc.includes(c)),"Other"];
-  const optsExp=[...baseExp,...expCat.filter(c=>!baseExp.includes(c)),"Other"];
-  return {inc:optsInc,exp:optsExp};
+function financeCategoryKey(type){ return type==="Income"?"incomeCategories":"expenseCategories"; }
+function financeCategoryOptions(type){
+  type=(type==="Income")?"Income":"Expense";
+  const stored=state.meta[financeCategoryKey(type)];
+  if(Array.isArray(stored) && stored.length) return stored.filter(Boolean);
+  const base=financeCategoryDefaults(type);
+  const other=financeCategoryDefaults(type==="Income"?"Expense":"Income");
+  const legacy=(state.meta.categories||[]).filter(Boolean);
+  const extra=legacy.filter(c=>!base.includes(c) && !other.includes(c));
+  return [...base,...extra];
+}
+function setFinanceCategories(type, list){
+  state.meta[financeCategoryKey(type)] = list.filter(Boolean);
 }
 const SCHEMAS = {
   animals:{
@@ -1086,8 +1099,8 @@ const SCHEMAS = {
     nav:"Ledger", glyph:"$", title:"Ledger entry", singular:"entry",
     fields:[
       {k:"date",label:"Date",type:"date",def:"today"},
-      {k:"type",label:"Type",type:"select",options:["Expense","Income"],def:"Expense"},
-      {k:"category",label:"Category",type:"select",options:()=>financeCategoryOptions(),addable:"categories",required:true},
+      {k:"type",label:"Type",type:"select",options:["Expense","Income"],def:"Expense",rerenderOnChange:true},
+      {k:"category",label:"Category",type:"select",options:()=>financeCategoryOptions(formData.type||"Expense"),addable:"categories",required:true},
       {k:"description",label:"Description",type:"text"},
       {k:"items",label:"Itemized list (optional)",type:"lineitems"},
       {k:"itemsTotal",label:"Itemized total",type:"computed",compute:f=>lineItemsTotal(f.items)>0?fmtMoney(lineItemsTotal(f.items)):"No items listed"},
@@ -1415,6 +1428,30 @@ function renderFinanceDashboardPanel(){
       </div>
     </div><div class="section-gap"></div>`;
 }
+function renderFinanceCategoriesPanel(){
+  const col=(type)=>{
+    const list=financeCategoryOptions(type);
+    const rows=list.map((c,i)=>`
+      <div class="fin-cat-manage-row">
+        <span class="fin-cat-manage-name">${esc(c)}</span>
+        <button type="button" class="icon-btn" data-catact="rename:${type}:${i}" title="Rename category" aria-label="Rename ${esc(c)}">✎</button>
+        <button type="button" class="icon-btn del" data-catact="remove:${type}:${i}" title="Remove category" aria-label="Remove ${esc(c)}">✕</button>
+      </div>`).join("");
+    return `<div class="fin-col">
+      <div class="fin-col-head"><div class="fin-col-title"><span class="chip ${type==="Income"?"active":"barn"}">${type}</span> categories</div>
+        <span class="fin-group-n">${list.length}</span></div>
+      <div class="fin-cat-manage-list">${rows || '<div class="panel-empty">No categories yet.</div>'}</div>
+      <div class="fin-cat-add">
+        <input type="text" data-catnew="${type}" placeholder="New ${type.toLowerCase()} category…" aria-label="New ${type.toLowerCase()} category">
+        <button type="button" class="btn btn-sm" data-catadd="${type}">Add</button>
+      </div></div>`;
+  };
+  return `<div class="panel">
+      <div class="panel-head"><div class="panel-title"><span class="g">⚙</span>Manage categories</div>
+        <span class="fin-cat-note" style="padding:0">Add, rename or remove income &amp; expense categories · used in the entry form</span></div>
+      <div style="padding:14px 16px 16px"><div class="fin-cols">${col("Income")}${col("Expense")}</div></div>
+    </div><div class="section-gap"></div>`;
+}
 
 function renderDashboard(){
   $("#pageTitle").textContent="Today";
@@ -1681,7 +1718,10 @@ function renderCollection(key){
   $("#pageSub").textContent = collectionSub(key);
 
   if(state[key].length===0){
-    $("#content").innerHTML = (key==="harvest"?marketPricePanel():"") + (key==="family"?homesteadNamePanel():"") + emptyBlock(key);
+    $("#content").innerHTML = (key==="harvest"?marketPricePanel():"")
+      + (key==="family"?homesteadNamePanel():"")
+      + (key==="finance"?renderFinanceCategoriesPanel():"")
+      + emptyBlock(key);
     return;
   }
 
@@ -1720,6 +1760,7 @@ function renderCollection(key){
   $("#content").innerHTML = `
     ${key==="harvest"?marketPricePanel():""}
     ${key==="family"?homesteadNamePanel():""}
+    ${key==="finance"?renderFinanceCategoriesPanel():""}
     ${key==="finance"?renderFinanceBreakdown(finPeriod):""}
     <div class="toolbar">
       <div class="search"><span class="mag">⌕</span>
@@ -2538,10 +2579,48 @@ function openMobileNav(){ $("#sidebar").classList.add("open"); $("#scrim").class
 function closeMobileNav(){ $("#sidebar").classList.remove("open"); $("#scrim").classList.remove("show"); }
 
 /* ---------- Events ---------- */
+function addFinanceCategory(type){
+  type=(type==="Income")?"Income":"Expense";
+  const inp=document.querySelector('[data-catnew="'+type+'"]');
+  const name=(inp?inp.value:"").trim();
+  if(!name){ toast("Enter a category name first"); if(inp) inp.focus(); return; }
+  const list=financeCategoryOptions(type);
+  if(list.some(c=>c.toLowerCase()===name.toLowerCase())){ toast("“"+name+"” already exists"); if(inp){ inp.value=""; inp.focus(); } return; }
+  setFinanceCategories(type, [...list, name]);
+  save();
+  suppressSearchFocus=true; renderCollection("finance"); suppressSearchFocus=false;
+  const again=document.querySelector('[data-catnew="'+type+'"]'); if(again) again.focus();
+  toast("Added “"+name+"” to "+type.toLowerCase()+" categories");
+}
+function manageFinanceCategory(action,type,index){
+  const list=financeCategoryOptions(type);
+  const old=list[Number(index)];
+  if(!old) return;
+  if(action==="rename"){
+    const name=(window.prompt("Rename category:",old)||"").trim();
+    if(!name || name.toLowerCase()===old.toLowerCase()) return;
+    if(list.some(c=>c.toLowerCase()===name.toLowerCase() && c!==old)){ toast("That category already exists"); return; }
+    const next=list.map(c=>c===old?name:c);
+    setFinanceCategories(type,next);
+    let changed=0;
+    (state.finance||[]).forEach(f=>{ if(f.type===type && f.category===old){ f.category=name; changed++; } });
+    save();
+    suppressSearchFocus=true; renderCollection("finance"); suppressSearchFocus=false;
+    toast("Renamed “"+old+"” to “"+name+"”"+(changed?" ("+changed+" entries updated)":""));
+  } else if(action==="remove"){
+    if(!window.confirm("Remove “"+old+"” from "+type.toLowerCase()+" categories?\nExisting ledger entries keep their category label.")) return;
+    setFinanceCategories(type,list.filter(c=>c!==old));
+    save();
+    suppressSearchFocus=true; renderCollection("finance"); suppressSearchFocus=false;
+    toast("Removed “"+old+"”");
+  }
+}
 document.addEventListener("click",(e)=>{
-  const t=e.target.closest("[data-nav],[data-add],[data-edit],[data-del],[data-toggle],[data-quick],[data-sample],[data-filtersel],[data-mpadd],[data-mpdel],[data-togarden],[data-restock],[data-pick],[data-by],[data-uncomplete],[data-brandsave],[data-period],[data-liadd],[data-lidel],[data-liuse],[data-fincat]");
+  const t=e.target.closest("[data-nav],[data-add],[data-edit],[data-del],[data-toggle],[data-quick],[data-sample],[data-filtersel],[data-mpadd],[data-mpdel],[data-togarden],[data-restock],[data-pick],[data-by],[data-uncomplete],[data-brandsave],[data-period],[data-liadd],[data-lidel],[data-liuse],[data-fincat],[data-catadd],[data-catact]");
   if(!t) return;
   if(t.dataset.nav){ go(t.dataset.nav); }
+  else if(t.dataset.catadd){ addFinanceCategory(t.dataset.catadd); }
+  else if(t.dataset.catact){ const [action,type,index]=t.dataset.catact.split(":"); manageFinanceCategory(action,type,index); }
   else if(t.dataset.fincat){
     const raw=t.dataset.fincat, sep=raw.indexOf(":"), type=raw.slice(0,sep), cat=raw.slice(sep+1);
     filters.finance=filters.finance||{}; filters.finance.q=cat; filters.finance.sel=type;
@@ -2567,6 +2646,11 @@ document.addEventListener("click",(e)=>{
   else if(t.dataset.mpadd){ state.meta.marketPrices=state.meta.marketPrices||[]; state.meta.marketPrices.push({item:"",price:"",unit:""}); save(); suppressSearchFocus=true; renderCollection("harvest"); suppressSearchFocus=false;
     const inp=document.querySelector('[data-mp="'+(state.meta.marketPrices.length-1)+':item"]'); if(inp) inp.focus(); }
   else if(t.dataset.mpdel){ const i=Number(t.dataset.mpdel); state.meta.marketPrices.splice(i,1); recomputeHarvestSavings(); save(); suppressSearchFocus=true; renderCollection("harvest"); suppressSearchFocus=false; toast("Price removed"); }
+});
+document.addEventListener("keydown",(e)=>{
+  if(e.key==="Enter" && e.target.dataset && e.target.dataset.catnew){
+    e.preventDefault(); addFinanceCategory(e.target.dataset.catnew);
+  }
 });
 document.addEventListener("input",(e)=>{
   if(e.target.dataset && e.target.dataset.search!=null){
@@ -2619,14 +2703,18 @@ document.addEventListener("change",(e)=>{
       const prev=formData[k];
       syncFormData(); // capture other fields (sets formData[k]="__add__")
       const v=(window.prompt("New "+fdef0.label.toLowerCase()+":")||"").trim();
+      const curOpts=(typeof fdef0.options==="function"?fdef0.options():fdef0.options).map(String);
       if(v){
-        state.meta[fdef0.addable]=state.meta[fdef0.addable]||[];
-        const existing=(typeof fdef0.options==="function"?fdef0.options():fdef0.options).map(String);
-        if(!existing.includes(v)) state.meta[fdef0.addable].push(v);
+        if(fdef0.addable==="categories"){
+          const ctype=(formData.type==="Income")?"Income":"Expense";
+          if(!curOpts.some(c=>c.toLowerCase()===v.toLowerCase())) setFinanceCategories(ctype,[...curOpts,v]);
+        } else {
+          state.meta[fdef0.addable]=state.meta[fdef0.addable]||[];
+          if(!curOpts.includes(v)) state.meta[fdef0.addable].push(v);
+        }
         save(); formData[k]=v; toast("Added “"+v+"”");
       } else {
-        const first=(typeof fdef0.options==="function"?fdef0.options():fdef0.options)[0];
-        formData[k]=(prev && prev!=="__add__")?prev:first;
+        formData[k]=(prev && prev!=="__add__")?prev:(curOpts[0]||"");
       }
       renderFormBody(SCHEMAS[editing.key]);
       return;
