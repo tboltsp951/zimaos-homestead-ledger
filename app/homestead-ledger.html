@@ -323,6 +323,11 @@ tr:hover .row-actions{opacity:1;}
 .fin-cat:first-child{border-top:none;}
 .fin-cat:hover{background:var(--card-2);}
 .fin-cat-name{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--ink);}
+.fin-cat-qty{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);white-space:nowrap;text-align:right;}
+.fin-cat-qty.empty{color:var(--ink-faint);}
+.fin-cat-head{background:var(--card-2);cursor:default;}
+.fin-cat-head:hover{background:var(--card-2);}
+.fin-cat-head .fin-cat-name,.fin-cat-head .fin-cat-qty,.fin-cat-head .fin-group-n,.fin-cat-head .fin-cat-sum{font-family:var(--font-mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:500;}
 .fin-cat-sum{font-family:var(--font-mono);font-size:13px;font-weight:600;}
 .fin-cat-sum.in{color:var(--good);} .fin-cat-sum.out{color:var(--barn);}
 .fin-cat-note{padding:8px 16px 10px;font-size:11.5px;color:var(--ink-faint);}
@@ -338,9 +343,9 @@ tr:hover .row-actions{opacity:1;}
 
 /* ---------- Line-item editor in the ledger form ---------- */
 .li-editor{border:1px solid var(--rule);border-radius:8px;background:var(--card-2);padding:11px;}
-.li-head{display:grid;grid-template-columns:1fr 78px 96px 78px 28px;gap:7px;margin-bottom:6px;}
+.li-head{display:grid;grid-template-columns:1fr 64px 84px 90px 78px 28px;gap:7px;margin-bottom:6px;}
 .li-head span{font-family:var(--font-mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);}
-.li-row{display:grid;grid-template-columns:1fr 78px 96px 78px 28px;gap:7px;align-items:center;margin-bottom:6px;}
+.li-row{display:grid;grid-template-columns:1fr 64px 84px 90px 78px 28px;gap:7px;align-items:center;margin-bottom:6px;}
 .li-row input{width:100%;padding:7px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--card);color:var(--ink);font-size:13px;}
 .li-row input:focus{outline:2px solid var(--teal);outline-offset:-1px;border-color:var(--teal);}
 .li-row .li-num{font-family:var(--font-mono);text-align:right;}
@@ -490,7 +495,7 @@ tr:hover .row-actions{opacity:1;}
 @media (max-width:480px){
   .tally-grid{grid-template-columns:1fr 1fr;gap:10px;}
   .tally-num{font-size:32px;}
-  .li-head,.li-row{grid-template-columns:1fr 56px 72px 58px 24px;gap:4px;}
+  .li-head,.li-row{grid-template-columns:1fr 46px 60px 68px 56px 24px;gap:4px;}
   .li-row input{padding:6px 5px;font-size:12px;}
   .li-row .li-sum{font-size:11px;}
 }
@@ -588,6 +593,15 @@ tr:hover .row-actions{opacity:1;}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<datalist id="financeUnits">
+  <option value="lb"></option><option value="oz"></option><option value="kg"></option>
+  <option value="gal"></option><option value="qt"></option><option value="pt"></option>
+  <option value="ct"></option><option value="each"></option><option value="doz"></option>
+  <option value="bunch"></option><option value="bag"></option><option value="box"></option>
+  <option value="bundle"></option><option value="jar"></option><option value="pound"></option>
+  <option value="gallon"></option><option value="count"></option>
+</datalist>
 
 <script>
 "use strict";
@@ -1105,6 +1119,8 @@ const SCHEMAS = {
       {k:"items",label:"Itemized list (optional)",type:"lineitems"},
       {k:"itemsTotal",label:"Itemized total",type:"computed",compute:f=>lineItemsTotal(f.items)>0?fmtMoney(lineItemsTotal(f.items)):"No items listed"},
       {k:"amount",label:"Amount",type:"number",ph:"total "+cur()+" (auto-filled from items when itemized)"},
+      {k:"qty",label:"Quantity (optional)",type:"number",ph:"e.g. 20 — for total pounds, gallons, count…"},
+      {k:"unit",label:"Unit",type:"text",ph:"lb, gal, count, dozen…",list:"financeUnits"},
     ]
   },
   equipment:{
@@ -1225,8 +1241,9 @@ function normalizeFinanceEntry(f){
   f.items = f.items.map(li=>({
     item:String(li && li.item!=null ? li.item : ""),
     qty:String(li && li.qty!=null ? li.qty : ""),
+    unit:String(li && li.unit!=null ? li.unit : ""),
     price:String(li && li.price!=null ? li.price : "")
-  })).filter(li=>li.item.trim() || li.qty.trim() || li.price.trim());
+  })).filter(li=>li.item.trim() || li.qty.trim() || li.unit.trim() || li.price.trim());
   return f;
 }
 function lineItemTotal(li){
@@ -1236,6 +1253,62 @@ function lineItemTotal(li){
 }
 function lineItemsTotal(items){
   return (Array.isArray(items)?items:[]).reduce((s,li)=>s+lineItemTotal(li),0);
+}
+/* quantity + unit totals (used by the Today income column) */
+const UNIT_ALIASES = {
+  "lb":"lb","lbs":"lb","pound":"lb","pounds":"lb",
+  "oz":"oz","ounce":"oz","ounces":"oz",
+  "kg":"kg","kilogram":"kg","kilograms":"kg",
+  "g":"g","gram":"g","grams":"g",
+  "gal":"gal","gallon":"gal","gallons":"gal",
+  "qt":"qt","quart":"qt","quarts":"qt",
+  "pt":"pt","pint":"pt","pints":"pt",
+  "ct":"ct","count":"ct","counts":"ct","each":"ct","ea":"ct","pc":"ct","pcs":"ct","piece":"ct","pieces":"ct",
+  "doz":"ct","dozen":"ct","dozens":"ct",
+  "bunch":"bunch","bunches":"bunch","bag":"bag","bags":"bag",
+  "box":"box","boxes":"box","bundle":"bundle","bundles":"bundle",
+  "jar":"jar","jars":"jar"
+};
+const UNIT_FACTORS = {"doz":12,"dozen":12,"dozens":12};
+function unitKey(u){
+  return String(u==null?"":u).trim().toLowerCase().replace(/\.$/,"");
+}
+function normalizeUnit(u){
+  const s=String(u==null?"":u).trim();
+  if(!s) return "";
+  return UNIT_ALIASES[unitKey(u)] || s;
+}
+function normalizedQty(q,u){
+  return q*(UNIT_FACTORS[unitKey(u)]||1);
+}
+function numStr(n){
+  return Number(n.toFixed(2)).toString();
+}
+function financeEntryQuantities(f){
+  const items=Array.isArray(f.items)?f.items:[];
+  const out=[];
+  items.forEach(li=>{
+    const q=Number(li && li.qty);
+    if(q>0) out.push({qty:normalizedQty(q,li && li.unit),unit:normalizeUnit(li && li.unit)});
+  });
+  if(!out.length){
+    const q=Number(f && f.qty);
+    if(q>0) out.push({qty:normalizedQty(q,f && f.unit),unit:normalizeUnit(f && f.unit)});
+  }
+  return out;
+}
+function financeCategoryQtyLabel(rows,type,cat){
+  const units=new Map();
+  rows.forEach(f=>{
+    if(f.type!==type) return;
+    const c=(f.category||"").trim() || "Uncategorized";
+    if(c!==cat) return;
+    financeEntryQuantities(f).forEach(({qty,unit})=>{
+      units.set(unit,(units.get(unit)||0)+qty);
+    });
+  });
+  if(!units.size) return "";
+  return [...units.entries()].map(([unit,qty])=>numStr(qty)+(unit?" "+unit:"")).join(" · ");
 }
 function financeInPeriod(period){
   const now=new Date(), y=now.getFullYear(), mo=now.getMonth();
@@ -1338,8 +1411,9 @@ function renderFinanceEntry(f){
   const items=Array.isArray(f.items)?f.items:[];
   const itemRows=items.length ? `<div class="fin-items">${items.map(li=>{
     const q=(li.qty===""||li.qty==null)?"1":li.qty;
+    const u=(li.unit||"").trim();
     const name=(li.item||"").trim() || "Item";
-    const label=`${esc(q)} × ${esc(name)}${Number(li.price)>0?" @ "+fmtMoney(li.price):""}`;
+    const label=`${esc(q)}${u?" "+esc(u):""} × ${esc(name)}${Number(li.price)>0?" @ "+fmtMoney(li.price):""}`;
     return `<div class="fin-item"><span class="fin-item-name">${label}</span>
       <span class="fin-item-sum">${fmtMoney(lineItemTotal(li))}</span></div>`;
   }).join("")}</div>` : "";
@@ -1395,20 +1469,29 @@ function renderFinanceBreakdown(period){
     <div class="fin-cols">${renderFinanceSide(rows,"Income",false)}${renderFinanceSide(rows,"Expense",false)}</div>
     <div class="section-gap"></div>`;
 }
-function renderFinanceCatCol(groups, isInc){
+function renderFinanceCatCol(groups, isInc, rows){
   const total=groups.reduce((s,g)=>s+g.sum,0);
   const title=isInc?"Income":"Expenses";
-  const body=groups.length ? groups.map(g=>
-    `<div class="fin-cat" data-fincat="${isInc?"Income":"Expense"}:${esc(g.cat)}" title="View ${esc(g.cat)} entries in the Ledger">
+  const head=isInc?`<div class="fin-cat fin-cat-head">
+      <span class="fin-cat-name">Category</span>
+      <span class="fin-cat-qty">Total qty</span>
+      <span class="fin-group-n">Entries</span>
+      <span class="fin-cat-sum">Amount</span>
+    </div>`:"";
+  const body=groups.length ? groups.map(g=>{
+    const qty=isInc?financeCategoryQtyLabel(rows,"Income",g.cat):"";
+    return `<div class="fin-cat" data-fincat="${isInc?"Income":"Expense"}:${esc(g.cat)}" title="View ${esc(g.cat)} entries in the Ledger">
       <span class="fin-cat-name">${esc(g.cat)}</span>
+      ${isInc?`<span class="fin-cat-qty ${qty?"":"empty"}">${qty?esc(qty):"—"}</span>`:""}
       <span class="fin-group-n mono">${g.n}</span>
       <span class="fin-cat-sum ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(g.sum)}</span>
-    </div>`).join("")
+    </div>`;
+  }).join("")
     : `<div class="panel-empty">No ${title.toLowerCase()} logged yet.</div>`;
   return `<div class="fin-col">
     <div class="fin-col-head"><div class="fin-col-title"><span class="chip ${isInc?"active":"barn"}">${title}</span></div>
       <span class="fin-col-total ${isInc?"in":"out"}">${isInc?"+":"−"}${fmtMoney(total)}</span></div>
-    <div class="panel-body" style="padding:0">${body}</div></div>`;
+    <div class="panel-body" style="padding:0">${head}${body}</div></div>`;
 }
 function renderFinanceDashboardPanel(){
   const rows=financeInPeriod("all");
@@ -1423,8 +1506,8 @@ function renderFinanceDashboardPanel(){
         <span>Net <b>${net<0?"−":""}${fmtMoney(Math.abs(net))}</b></span>
       </div>
       <div style="padding:14px 16px 18px">
-        <div class="fin-cols">${renderFinanceCatCol(byCat.Income,true)}${renderFinanceCatCol(byCat.Expense,false)}</div>
-        <div class="fin-cat-note">Totals add up every ledger entry in each category. Click a category to view its entries in the Ledger.</div>
+        <div class="fin-cols">${renderFinanceCatCol(byCat.Income,true,rows)}${renderFinanceCatCol(byCat.Expense,false,rows)}</div>
+        <div class="fin-cat-note">Totals add up every ledger entry in each category. Total qty (income only) sums the quantities you enter on income entries or their line items — e.g. lb, gal, count; dozens roll into count (1 dozen = 12 ct). Click a category to view its entries in the Ledger.</div>
       </div>
     </div><div class="section-gap"></div>`;
 }
@@ -1631,6 +1714,7 @@ const COLUMNS = {
     {h:"Type",r:f=>f.type==="Income"?`<span class="chip active">Income</span>`:`<span class="chip barn">Expense</span>`},
     {h:"Category",r:f=>esc(f.category||"—")},
     {h:"Description",r:f=>esc(f.description||"")+(Array.isArray(f.items)&&f.items.length?`<div class="cell-sub">${f.items.length} item${f.items.length===1?"":"s"}: ${esc(f.items.map(li=>(li.item||"Item").trim()||"Item").join(", "))}</div>`:"")},
+    {h:"Qty",r:f=>{const qs=financeEntryQuantities(f);return qs.length?`<span class="mono">${qs.map(x=>numStr(x.qty)+(x.unit?" "+esc(x.unit):"")).join(" · ")}</span>`:`<span class="cell-sub">—</span>`;},num:true},
     {h:"Amount",r:f=>`<span class="lrow-amt ${f.type==="Income"?"in":"out"}">${f.type==="Income"?"+":"−"}${fmtMoney(f.amount).replace(cur(),cur())}</span>`,num:true},
   ],
   equipment:[
@@ -1843,6 +1927,7 @@ function lineItemRowHtml(li,i){
   return `<div class="li-row" data-lirow="${i}">
     <input data-li="${i}:item" type="text" value="${esc(li.item||"")}" placeholder="Item or description" aria-label="Item name">
     <input data-li="${i}:qty" type="number" step="any" min="0" class="li-num" value="${esc(li.qty||"")}" placeholder="1" aria-label="Quantity">
+    <input data-li="${i}:unit" type="text" list="financeUnits" value="${esc(li.unit||"")}" placeholder="lb, gal…" aria-label="Unit">
     <input data-li="${i}:price" type="number" step="any" min="0" class="li-num" value="${esc(li.price||"")}" placeholder="0.00" aria-label="Unit price">
     <span class="li-sum" data-lisum="${i}">${sum?fmtMoney(sum):"—"}</span>
     <button type="button" class="icon-btn del" data-lidel="${i}" aria-label="Remove item">✕</button>
@@ -1859,7 +1944,7 @@ function captureLineItems(){
   const rows=Array.isArray(formData.items)?formData.items.slice():[];
   document.querySelectorAll("#modalBody [data-li]").forEach(el=>{
     const [i,part]=el.dataset.li.split(":");
-    if(!rows[Number(i)]) rows[Number(i)]={item:"",qty:"",price:""};
+    if(!rows[Number(i)]) rows[Number(i)]={item:"",qty:"",unit:"",price:""};
     rows[Number(i)][part]=el.value;
   });
   formData.items=rows;
@@ -1912,7 +1997,7 @@ function fieldHtml(f,r){
   if(f.type==="lineitems"){
     return `<div class="field"><label>${esc(f.label)}</label>
       <div class="li-editor" id="liEditor">
-        <div class="li-head"><span>Item</span><span>Qty</span><span>Price (${esc(cur())})</span><span>Total</span><span></span></div>
+        <div class="li-head"><span>Item</span><span>Qty</span><span>Unit</span><span>Price (${esc(cur())})</span><span>Total</span><span></span></div>
         <div id="liRows"></div>
         <div class="li-foot">
           <button type="button" class="btn btn-sm" data-liadd="1"><span class="g">+</span> Add item</button>
@@ -1936,7 +2021,8 @@ function fieldHtml(f,r){
   } else {
     const t=f.type==="number"?"number":(f.type==="date"?"date":"text");
     const step=f.type==="number"?' step="any"':"";
-    input=`<input id="${id}" data-f="${f.k}" type="${t}"${step} placeholder="${esc(f.ph||"")}" value="${esc(val)}">`;
+    const listAttr=f.list?` list="${esc(f.list)}"`:"";
+    input=`<input id="${id}" data-f="${f.k}" type="${t}"${step}${listAttr} placeholder="${esc(f.ph||"")}" value="${esc(val)}">`;
   }
   const monoClass=(f.type==="number")?" field-mono":"";
   return `<div class="field${monoClass}"><label for="${id}">${esc(f.label)} ${req}</label>${input}</div>`;
@@ -1973,8 +2059,9 @@ function saveForm(){
     const items=(formData.items||[]).map(li=>({
       item:String(li.item||"").trim(),
       qty:String(li.qty==null?"":li.qty).trim(),
+      unit:String(li.unit||"").trim(),
       price:String(li.price==null?"":li.price).trim()
-    })).filter(li=>li.item || li.qty || li.price);
+    })).filter(li=>li.item || li.qty || li.unit || li.price);
     obj.items=items;
     if(items.length) obj.amount=lineItemsTotal(items).toFixed(2);
   }
@@ -2630,7 +2717,7 @@ document.addEventListener("click",(e)=>{
   else if(t.hasAttribute("data-brandsave")){ const inp=$("#brandInput"); setBrandTitle(inp?inp.value:""); }
   else if(t.dataset.uncomplete){ const [id,ds]=t.dataset.uncomplete.split(":"); applyUncomplete(id, ds); }
   else if(t.dataset.period){ filters.finance=filters.finance||{}; filters.finance.period=t.dataset.period; suppressSearchFocus=true; renderCollection("finance"); suppressSearchFocus=false; }
-  else if(t.dataset.liadd){ captureLineItems(); (formData.items=formData.items||[]).push({item:"",qty:"",price:""}); renderLineItems(); captureLineItems(); updateComputed();
+  else if(t.dataset.liadd){ captureLineItems(); (formData.items=formData.items||[]).push({item:"",qty:"",unit:"",price:""}); renderLineItems(); captureLineItems(); updateComputed();
     const inp=document.querySelector('[data-li="'+(formData.items.length-1)+':item"]'); if(inp) inp.focus(); }
   else if(t.dataset.lidel!=null){ captureLineItems(); if(Array.isArray(formData.items)) formData.items.splice(Number(t.dataset.lidel),1); renderLineItems(); captureLineItems(); updateComputed(); }
   else if(t.dataset.liuse){ captureLineItems(); const amt=$('#modalBody [data-f="amount"]'); if(amt) amt.value=lineItemsTotal(formData.items).toFixed(2); updateComputed(); }
