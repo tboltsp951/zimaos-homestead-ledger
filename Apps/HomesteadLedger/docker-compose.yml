@@ -2,7 +2,7 @@ name: homestead-ledger
 
 services:
   homestead-ledger:
-    image: ghcr.io/tboltsp951/zimaos-homestead-ledger:1.3.2
+    image: ghcr.io/tboltsp951/zimaos-homestead-ledger:1.3.3
     network_mode: bridge
     ports:
       - target: 8080
@@ -58,10 +58,11 @@ x-casaos:
     en_US: Homestead Ledger
   index: /
   port_map: "8190"
-  version: "1.3.2"
+  version: "1.3.3"
   update_at: "2026-12-27"
   release_notes:
     en_US: |-
+      - Harvest-linked ledger entries now pull the item, amount, unit, unit price and value from the harvest log and its market price table, so Today's Total qty and the itemized Ledger stay in sync automatically. Each harvest has an editable Ledger category (with ＋ Add a new category); existing linked entries were refreshed while keeping their categories.
       - Added a Total qty column (income only) on the Today income & expenses table, summing quantities and units from income entries and line items; dozens roll into count (1 dozen = 12 ct), while pounds, gallons, etc. total separately. The Ledger table also shows per-entry Qty.
       - Fixed the ledger entry editor so existing entries can be opened and edited; added a Manage categories panel on the Ledger to add, rename, and remove Income and Expense categories, with separate type-aware category dropdowns.
       - Today home page now shows simple all-time income, expenses, and net totals plus summed totals per category (e.g. all Eggs or Savings entries), instead of an itemized list. Click a category to see its entries in the Ledger.

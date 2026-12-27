@@ -868,18 +868,38 @@ function harvestValue(h){
 }
 function savingsPreviewText(h){
   const v=harvestValue(h);
-  if(v>0) return "≈ "+fmtMoney(v)+"   ·   logged to the ledger as Savings income";
+  if(v>0) return "≈ "+fmtMoney(v)+"   ·   logged to the ledger as income";
   if(h.item && findMarketPrice(h.item)) return "Units don't match the price for \""+esc(h.item)+"\" — check the unit.";
   if(h.item) return "No market price set for \""+esc(h.item)+"\". Add one in the price table to value it.";
   return "Set a market price for this item to value it as savings.";
+}
+// pick the ledger category for a harvest: explicit choice, else matching income category, else Savings
+function harvestCategory(h){
+  const opts=financeCategoryOptions("Income");
+  const want=String((h && h.category)||"").trim();
+  if(want){
+    const exact=opts.find(c=>c.toLowerCase()===want.toLowerCase());
+    return exact || want;
+  }
+  const item=String((h && h.item)||"").trim().toLowerCase();
+  return opts.find(c=>c.toLowerCase()===item) || "Savings";
 }
 // keep a harvest entry's imputed savings in sync with the ledger (idempotent)
 function syncHarvestLedger(h){
   const value=harvestValue(h);
   const want=value>0;
   const date=h.date||todayStr();
-  const desc="Home-grown: "+[h.qty,h.unit,h.item].filter(Boolean).join(" ");
-  const entry={type:"Income",category:"Savings",date,amount:value.toFixed(2),description:desc};
+  const qty=Number(h.qty)||0;
+  const unit=normalizeUnit(h.unit);
+  const item=String(h.item||"").trim();
+  const desc="Home-grown: "+[h.qty,h.unit,item].filter(Boolean).join(" ");
+  const price=qty>0?Number((value/qty).toFixed(4)):0;
+  const entry={
+    type:"Income",category:harvestCategory(h),date,
+    amount:value.toFixed(2),description:desc,
+    qty:qty?String(qty):"",unit,
+    items:item?[{item,qty:String(h.qty==null?"":h.qty),unit,price:String(price)}]:[]
+  };
   if(h.savingsLedgerId){
     const idx=state.finance.findIndex(f=>f.id===h.savingsLedgerId);
     if(want){
@@ -985,7 +1005,7 @@ function marketPricePanel(){
       <table class="mp-table"><thead><tr><th>Item</th><th>Price (${esc(cur())})</th><th>Per unit</th><th></th></tr></thead>
       <tbody>${rows || `<tr><td colspan="4" class="panel-empty" style="padding:18px">No prices yet — add one to value your harvest.</td></tr>`}</tbody></table>
     </div>
-    <div class="mp-foot">Each harvest you log is valued at these prices and added to the ledger as <b>Savings</b> income. Units convert automatically (count/dozen, oz/lb/kg/g, fl&nbsp;oz/cup/pt/qt/gal/L/ml).</div>
+    <div class="mp-foot">Each harvest you log is valued at these prices and added to the ledger as income under its chosen category, with amount and unit carried over. Units convert automatically (count/dozen, oz/lb/kg/g, fl&nbsp;oz/cup/pt/qt/gal/L/ml).</div>
   </div><div class="section-gap"></div>`;
 }
 
@@ -1097,6 +1117,7 @@ const SCHEMAS = {
       {k:"item",label:"What",type:"text",required:true,ph:"Eggs, Tomatoes, Milk…"},
       {k:"qty",label:"Amount",type:"number"},
       {k:"unit",label:"Unit",type:"text",ph:"dozen, lb, gal…"},
+      {k:"category",label:"Ledger category",type:"select",options:()=>financeCategoryOptions("Income"),addable:"categories",categoryType:"Income"},
       {k:"savings",label:"Market value (savings)",type:"computed",compute:h=>savingsPreviewText(h)},
       {k:"notes",label:"Notes",type:"textarea"},
     ]
@@ -1706,6 +1727,7 @@ const COLUMNS = {
     {h:"Date",r:h=>fmtDate(h.date),num:true},
     {h:"What",r:h=>`<span class="cell-name">${esc(h.item)}</span>`},
     {h:"Amount",r:h=>`<span class="mono">${(Number(h.qty)||0)} ${esc(h.unit||"")}</span>`,num:true},
+    {h:"Ledger category",r:h=>h.category?`<span class="chip">${esc(h.category)}</span>`:`<span class="cell-sub">—</span>`},
     {h:"Value → ledger",r:h=>{const v=harvestValue(h);return v>0?`<span class="lrow-amt in">${fmtMoney(v)}</span>`:`<span class="cell-sub">—</span>`;},num:true},
     {h:"Notes",r:h=>esc(h.notes||"")},
   ],
@@ -1902,6 +1924,7 @@ function openForm(key, record, preset){
   editing = {key, id: record?record.id:null};
   $("#modalTitle").textContent = (record?"Edit ":"Add ")+sc.title.toLowerCase();
   formData = Object.assign({}, preset||{}, record||{});
+  if(key==="harvest" && !formData.category) formData.category=harvestCategory(formData);
   renderFormBody(sc);
   $("#modalBack").classList.add("open");
   const first=$("#modalBody input,#modalBody select,#modalBody textarea");
@@ -2793,7 +2816,7 @@ document.addEventListener("change",(e)=>{
       const curOpts=(typeof fdef0.options==="function"?fdef0.options():fdef0.options).map(String);
       if(v){
         if(fdef0.addable==="categories"){
-          const ctype=(formData.type==="Income")?"Income":"Expense";
+          const ctype=fdef0.categoryType || ((formData.type==="Income")?"Income":"Expense");
           if(!curOpts.some(c=>c.toLowerCase()===v.toLowerCase())) setFinanceCategories(ctype,[...curOpts,v]);
         } else {
           state.meta[fdef0.addable]=state.meta[fdef0.addable]||[];
@@ -2846,6 +2869,20 @@ $("#menuToggle").addEventListener("click",openMobileNav);
 $("#scrim").addEventListener("click",closeMobileNav);
 
 /* ---------- Boot ---------- */
+if(state.meta.harvestLedgerSyncVersion!==2){
+  // Carry over any category the user chose on earlier harvest-linked ledger entries.
+  const incOpts=financeCategoryOptions("Income");
+  (state.harvest||[]).forEach(h=>{
+    if(!h.category){
+      const linked=h.savingsLedgerId && (state.finance||[]).find(f=>f.id===h.savingsLedgerId);
+      const lc=linked && String(linked.category||"").trim();
+      h.category=(lc && incOpts.some(c=>c.toLowerCase()===lc.toLowerCase())) ? lc : harvestCategory({item:h.item});
+    }
+  });
+  recomputeHarvestSavings();
+  state.meta.harvestLedgerSyncVersion=2;
+  save();
+}
 $("#brandDate").textContent = new Date().toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}).replace(/,/g,"")+" · "+new Date().getFullYear();
 applyBrand();
 probeStorage();
